@@ -159,6 +159,72 @@ test('hashed assets are immutable, a missing page is a static 404', async ({ pag
   await expect(page.getByRole('link', { name: 'BattleCRM' }).first()).toHaveAttribute('href', '/');
 });
 
+test.describe('the Battle island', () => {
+  test('reaches every state from the keyboard, announces it, and starts over', async ({ page }) => {
+    const { elsewhere } = await open(page, '/');
+    const island = page.getByRole('region', { name: 'Essaie une Battle' });
+    const state = island.locator('[aria-live="polite"]');
+    const champion = island.getByRole('group', { name: 'Champion' });
+    const challenger = island.getByRole('group', { name: 'Challenger' });
+    const add = async (side: typeof champion, name: '+ Succès' | '+ Sans suite', times = 1) => {
+      const button = side.getByRole('button', { name });
+      await button.focus();
+      for (let index = 0; index < times; index += 1) await page.keyboard.press('Enter');
+    };
+
+    // A Battle already under way, one Trial away from conclusive (spec landing §4).
+    await expect(state).toHaveText('Pas encore concluante');
+    await expect(island).toContainText('Le Challenger a 84 % de chances de faire mieux');
+    await expect(island).toContainText('11 sur 10 Essais terminés pour le Champion : atteint');
+
+    await add(challenger, '+ Succès');
+    await expect(state).toHaveText('Concluante : tu peux clôturer');
+    await expect(challenger).toContainText('Succès : 8 · Sans suite : 5');
+
+    await island.getByRole('button', { name: 'Recommencer' }).press('Enter');
+    await expect(state).toHaveText('Pas encore concluante');
+    await expect(challenger).toContainText('Succès : 7 · Sans suite : 5');
+
+    // Champion 12 out of 25, Challenger 12 out of 25: the Horizon, with no winner.
+    await add(champion, '+ Succès', 8);
+    await add(champion, '+ Sans suite', 6);
+    await add(challenger, '+ Succès', 5);
+    await add(challenger, '+ Sans suite', 8);
+    await expect(state).toHaveText('Horizon atteint');
+    await expect(island).toContainText('égalité, le Champion garde son titre');
+    await expect(champion.getByRole('button', { name: '+ Succès' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    expect(await page.evaluate(() => window.cspViolations)).toEqual([]);
+    expect(elsewhere).toEqual([]);
+  });
+
+  test('speaks English on the English page', async ({ page }) => {
+    await page.goto(SITE + '/en/');
+    const island = page.getByRole('region', { name: 'Try a Battle' });
+    await island
+      .getByRole('group', { name: 'Challenger' })
+      .getByRole('button', { name: '+ Success' })
+      .click();
+    await expect(island.locator('[aria-live="polite"]')).toHaveText('Conclusive: you can close it');
+  });
+
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('shows the starting state, whole, with no dead button', async ({ page }) => {
+      await page.goto(SITE + '/');
+      const island = page.getByRole('region', { name: 'Essaie une Battle' });
+      await expect(island).toContainText('Pas encore concluante');
+      await expect(island).toContainText('Succès : 4 · Sans suite : 7');
+      await expect(island).toContainText('Il en faut 85 % pour conclure.');
+      await expect(island.getByRole('button')).toHaveCount(0);
+    });
+  });
+});
+
 declare global {
   interface Window {
     /** Filled by the init script of `open`. */

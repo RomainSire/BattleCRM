@@ -4,6 +4,9 @@
 /** The minimum before any verdict, not settable (ADR 0001): finished Trials per Positioning, successes in all. */
 export const BATTLE_MINIMUM_FINISHED = 10;
 export const BATTLE_MINIMUM_SUCCESSES = 5;
+/** What a Battle opens with unless the User picks otherwise (ADR 0001): its threshold and Horizon. */
+export const DEFAULT_BATTLE_THRESHOLD = 0.85;
+export const DEFAULT_BATTLE_HORIZON = 25;
 /** Below this many successes in all, a Battle that reached the Horizon taught nothing (CONTEXT.md, Verdict). */
 const ENOUGH_DATA_SUCCESSES = 3;
 

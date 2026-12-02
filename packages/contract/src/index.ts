@@ -107,10 +107,13 @@ export type BattleTarget = (typeof TARGETS)[number];
  * both fixed once open. The Horizon is never below the minimum of finished Trials, which is not settable.
  */
 export const BATTLE_THRESHOLDS = [0.8, 0.85, 0.9, 0.95] as const;
-export const DEFAULT_BATTLE_THRESHOLD = 0.85;
-export const DEFAULT_BATTLE_HORIZON = 25;
-// The minimum is the Win rule's own (packages/domain).
-export { BATTLE_MINIMUM_FINISHED, BATTLE_MINIMUM_SUCCESSES } from '@battlecrm/domain';
+// The defaults and the minimum are the Win rule's own (packages/domain).
+export {
+  BATTLE_MINIMUM_FINISHED,
+  BATTLE_MINIMUM_SUCCESSES,
+  DEFAULT_BATTLE_HORIZON,
+  DEFAULT_BATTLE_THRESHOLD,
+} from '@battlecrm/domain';
 export const BATTLE_HORIZON_MAX = 100;
 export const SUCCESS_CRITERION_MAX_LENGTH = 200;
 

@@ -7,6 +7,7 @@ import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BattleIsland from './BattleIsland.astro';
 import Hero from './Hero.astro';
 
 interface Props {
@@ -18,4 +19,8 @@ const { locale } = Astro.props;
 
 <BaseLayout locale={locale} page="home" title={m.site_title({}, { locale })}>
   <Hero locale={locale} />
+  <!-- Until “How it works” (ticket 02) takes it in, at level 3. -->
+  <div class="mx-auto w-full max-w-3xl px-4 pb-16">
+    <BattleIsland locale={locale} level={2} />
+  </div>
 </BaseLayout>

@@ -65,6 +65,8 @@ export { isWindowElapsed, responseWindowEndsOn, type TrialWindow } from './trial
 export {
   BATTLE_MINIMUM_FINISHED,
   BATTLE_MINIMUM_SUCCESSES,
+  DEFAULT_BATTLE_HORIZON,
+  DEFAULT_BATTLE_THRESHOLD,
   evaluateWinRule,
   finishedTrials,
   startedTrials,

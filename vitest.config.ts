@@ -40,6 +40,14 @@ export default defineConfig({
         },
       },
       {
+        // The Battle island of the landing: its model, the Win rule of packages/domain behind it.
+        test: {
+          name: 'site',
+          root: 'apps/site',
+          environment: 'node',
+        },
+      },
+      {
         test: {
           name: 'api',
           root: 'apps/api',

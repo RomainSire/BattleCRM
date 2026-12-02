@@ -1,0 +1,190 @@
+---
+/**
+ * The Battle island (spec landing §4): a Battle already under way, judged by the Win rule of
+ * packages/domain. Rendered here in its starting state, which reads whole without JavaScript; the
+ * script below reveals the gestures (add a Trial, start over) and renders every view after one.
+ */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import { describeBattle, STARTING_BATTLE, type Side, type TextField } from './battle-island.ts';
+
+interface Props {
+  locale: Locale;
+  /** The level of its title: 3 inside “How it works”. */
+  level?: 2 | 3;
+}
+
+const { locale, level = 3 } = Astro.props;
+const options = { locale };
+const view = describeBattle(STARTING_BATTLE, locale);
+const Heading = level === 2 ? 'h2' : 'h3';
+const sides: { side: Side; name: string }[] = [
+  { side: 'champion', name: m.site_battle_champion({}, options) },
+  { side: 'challenger', name: m.site_battle_challenger({}, options) },
+];
+const minima: { field: TextField; key: keyof typeof view.minimum }[] = [
+  { field: 'championMinimum', key: 'champion' },
+  { field: 'challengerMinimum', key: 'challenger' },
+  { field: 'successesMinimum', key: 'successes' },
+];
+const button =
+  'focus-ring rounded-control border border-input bg-background px-3 py-1.5 text-sm font-medium aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
+---
+
+<section
+  data-battle-island
+  data-locale={locale}
+  aria-labelledby="battle-island-title"
+  class="flex flex-col gap-4 rounded-card border bg-surface p-4 sm:p-6"
+>
+  <div class="flex flex-col gap-1">
+    <Heading id="battle-island-title" class="text-xl font-semibold">
+      {m.site_battle_title({}, options)}
+    </Heading>
+    <p>{m.site_battle_intro({}, options)}</p>
+    <p data-island-control hidden class="text-muted-foreground">
+      {m.site_battle_hint({}, options)}
+    </p>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-2">
+    {sides.map(({ side, name }) => (
+      <div
+        role="group"
+        aria-labelledby={`battle-island-${side}`}
+        class="flex flex-col gap-1 rounded-card border bg-background p-3"
+      >
+        <p
+          id={`battle-island-${side}`}
+          class:list={[
+            'font-semibold',
+            side === 'challenger' ? 'text-accent-text' : 'text-neutral-text',
+          ]}
+        >
+          {name}
+        </p>
+        <p data-field={`${side}Counts`}>{view.text[`${side}Counts`]}</p>
+        <p data-field={`${side}Horizon`} class="text-sm text-muted-foreground">
+          {view.text[`${side}Horizon`]}
+        </p>
+        <div data-island-control hidden class="mt-1 flex flex-wrap gap-2">
+          <button type="button" class={button} data-side={side} data-outcome="success">
+            {m.site_battle_add_success({}, options)}
+          </button>
+          <button type="button" class={button} data-side={side} data-outcome="noResult">
+            {m.site_battle_add_no_result({}, options)}
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- The gauge, P(Champion better) from the left: its sentence says it all. -->
+  <div aria-hidden="true" class="flex flex-col gap-1">
+    <meter
+      data-gauge
+      min="0"
+      max="100"
+      value={view.championShare}
+      class="h-4 w-full appearance-none overflow-hidden rounded-full border border-input bg-accent [&::-moz-meter-bar]:bg-neutral-dot [&::-webkit-meter-bar]:border-0 [&::-webkit-meter-bar]:bg-accent [&::-webkit-meter-optimum-value]:bg-neutral-dot"
+    ></meter>
+    <div class="flex justify-between text-sm font-semibold">
+      <span class="text-neutral-text">
+        {sides[0]?.name}
+        <span data-field="championPercent">{view.text.championPercent}</span>
+      </span>
+      <span class="text-accent-text">
+        {sides[1]?.name}
+        <span data-field="challengerPercent">{view.text.challengerPercent}</span>
+      </span>
+    </div>
+  </div>
+  <p data-field="sentence">{view.text.sentence}</p>
+
+  <p aria-live="polite" class="self-start">
+    <span
+      data-field="state"
+      data-state={view.state}
+      class="inline-block rounded-control border px-2 py-0.5 font-semibold data-[state=conclusive]:border-accent data-[state=conclusive]:bg-accent data-[state=conclusive]:text-accent-foreground"
+    >
+      {view.text.state}
+    </span>
+  </p>
+
+  <div class="flex flex-col gap-1 text-sm">
+    <p class="font-semibold">{m.site_battle_minimum_title({}, options)}</p>
+    <ul class="flex flex-col gap-0.5">
+      {minima.map(({ field, key }) => (
+        <li
+          data-field={field}
+          data-minimum={key}
+          data-reached={String(view.minimum[key])}
+          class="data-[reached=false]:text-muted-foreground"
+        >
+          {view.text[field]}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div data-island-control hidden>
+    <button type="button" class={button} data-reset>
+      {m.site_battle_reset({}, options)}
+    </button>
+  </div>
+</section>
+
+<script>
+  import {
+    addTrial,
+    describeBattle,
+    STARTING_BATTLE,
+    type Outcome,
+    type Side,
+  } from './battle-island.ts';
+  import type { Locale } from '../../i18n.ts';
+
+  for (const island of document.querySelectorAll<HTMLElement>('[data-battle-island]')) {
+    const locale = (island.dataset['locale'] === 'en' ? 'en' : 'fr') satisfies Locale;
+    let counts = STARTING_BATTLE;
+    let shownState = describeBattle(counts, locale).state;
+
+    const render = () => {
+      const view = describeBattle(counts, locale);
+      for (const element of island.querySelectorAll<HTMLElement>('[data-field]')) {
+        const field = element.dataset['field'] as keyof typeof view.text;
+        // The state sits in a live region: rewritten only when it changes, so only then announced.
+        if (field === 'state' && view.state === shownState) continue;
+        element.textContent = view.text[field];
+      }
+      island.querySelector<HTMLElement>('[data-field="state"]')!.dataset['state'] = view.state;
+      shownState = view.state;
+      for (const [key, reached] of Object.entries(view.minimum)) {
+        island.querySelector<HTMLElement>(`[data-minimum="${key}"]`)!.dataset['reached'] =
+          String(reached);
+      }
+      island.querySelector<HTMLMeterElement>('[data-gauge]')!.value = view.championShare;
+      for (const add of island.querySelectorAll<HTMLButtonElement>('[data-side]')) {
+        // Not `disabled`: the button keeps the focus of whoever just used it.
+        add.setAttribute('aria-disabled', String(!view.canAdd[add.dataset['side'] as Side]));
+      }
+    };
+
+    island.addEventListener('click', (event) => {
+      const target = (event.target as Element).closest<HTMLButtonElement>('button');
+      if (!target) return;
+      if (target.dataset['reset'] !== undefined) counts = STARTING_BATTLE;
+      else
+        counts = addTrial(
+          counts,
+          target.dataset['side'] as Side,
+          target.dataset['outcome'] as Outcome,
+        );
+      render();
+    });
+    for (const control of island.querySelectorAll<HTMLElement>('[data-island-control]')) {
+      control.hidden = false;
+    }
+  }
+</script>
