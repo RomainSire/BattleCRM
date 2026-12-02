@@ -227,7 +227,7 @@ Un écran, une colonne d'ancres, quatre sections. **Enregistrement automatique**
 Source : [16](issues/16-parcours-authentification.md), complété par [18](issues/18-accessibilite.md).
 
 - **Méthode** : e-mail et mot de passe seulement.
-- **Inscription** : e-mail et mot de passe (bouton « Afficher », pas de confirmation). Langue préremplie depuis le navigateur, avec un sélecteur discret sur tous les écrans d'authentification ; fuseau détecté sans être demandé. Fermée par configuration : le lien « Créer un compte » disparaît et la page affiche « Les inscriptions sont fermées pour le moment. »
+- **Inscription** : e-mail et mot de passe (bouton « Afficher », pas de confirmation). Langue préremplie depuis le navigateur, avec un sélecteur discret sur tous les écrans d'authentification ; fuseau détecté sans être demandé. Fermée par configuration : sur la connexion, le lien « Créer un compte » laisse place à la phrase « La création de compte n'est pas ouverte sur cette instance. », sans lien ; la page d'inscription affiche la même phrase.
 - **Mot de passe** : 15 caractères minimum, au moins 64 acceptés, espaces permis, aucune règle de composition, pas de jauge, pas d'expiration. Les mots de passe connus pour avoir fuité sont refusés. Aide : « 15 caractères minimum. Une phrase fait très bien l'affaire. »
 - **Vérification de l'e-mail, bloquante** : écran « Vérifie ta boîte mail » identique que l'adresse soit libre ou prise (dans ce cas, e-mail « Tu as déjà un compte ») ; lien de 24 h à usage unique, qui connecte l'appareil où on le clique ; « Renvoyer le lien » avec un délai. Le clic mène sur « Aujourd'hui » vide, sans toast.
 - **Connexion** : un seul message d'erreur ; ralentissement puis blocage temporaire (« Trop de tentatives. Réessaie dans 15 minutes, ou réinitialise ton mot de passe. ») ; pas de CAPTCHA ; collage et gestionnaires de mots de passe autorisés partout. Session longue et glissante (~90 jours d'inactivité), sans « Rester connecté ». Un lien profond ramène à la page demandée après la connexion.
@@ -554,7 +554,7 @@ Sans prototype (grilling) : [05](issues/05-detachement-reponses-negatives.md), [
 | Mot de passe oublié | « Si un compte existe pour cette adresse, un lien vient de partir. » |
 | Supprimer un Contact | « Supprimer <Contact> ? Ses coordonnées et ses notes sont effacées définitivement. Ses n Essais restent dans les Battles, sans son nom. » |
 | Doublon LinkedIn | « Ce Contact existe déjà : Jean Dupont · Capgemini » — Ouvrir sa fiche |
-| Inscriptions fermées | « Les inscriptions sont fermées pour le moment. » |
+| Inscriptions fermées | « La création de compte n'est pas ouverte sur cette instance. » |
 | Trop de tentatives | « Trop de tentatives. Réessaie dans 15 minutes, ou réinitialise ton mot de passe. » |
 
 Les libellés exacts des prototypes 04 et 09 ont été validés en bloc et restent ajustables.

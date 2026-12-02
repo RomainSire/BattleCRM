@@ -120,13 +120,17 @@ export function SignInScreen() {
           {m.auth_forgot_password()}
         </Link>
       </p>
-      {/* Closed sign-ups: the link disappears (spec UX §5.9). */}
+      {/* Closed sign-ups: a plain sentence takes the link's place (spec UX §5.9).
+          Nothing while the config is unknown, so neither one flashes. */}
       {config?.signupsOpen === true && (
         <p>
           <Link href="/sign-up" className={authLinkClass}>
             {m.auth_create_account()}
           </Link>
         </p>
+      )}
+      {config?.signupsOpen === false && (
+        <p className="text-sm text-muted-foreground">{m.auth_signups_closed()}</p>
       )}
     </AuthScreen>
   );

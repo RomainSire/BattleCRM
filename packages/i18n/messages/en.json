@@ -32,7 +32,7 @@
   "auth_password_too_long": "128 characters maximum.",
   "auth_password_compromised": "This password appears in known data breaches, choose another one.",
   "auth_password_check_unavailable": "This password could not be checked right now. Try again in a moment.",
-  "auth_signups_closed": "Sign-ups are closed for now.",
+  "auth_signups_closed": "Account creation is not open on this instance.",
   "auth_check_inbox_title": "Check your inbox",
   "auth_check_inbox_body": "An email was just sent to {email}. Click the link it contains to continue: it is valid for 24 hours.",
   "auth_resend_link": "Resend the link",

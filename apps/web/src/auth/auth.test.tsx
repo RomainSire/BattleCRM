@@ -75,11 +75,11 @@ describe('with a session', () => {
 describe('closed sign-ups', () => {
   const closed = { ...signedOut, 'GET /api/config': () => Response.json({ signupsOpen: false }) };
 
-  test('the link “Create an account” disappears', async () => {
+  test('the link “Create an account” gives way to a sentence saying so', async () => {
     const { screen } = await renderApp('/sign-in', fakeApi(closed));
 
     await expect
-      .element(screen.getByRole('heading', { level: 1, name: 'Connexion' }))
+      .element(screen.getByText("La création de compte n'est pas ouverte sur cette instance."))
       .toBeVisible();
     await expect
       .element(screen.getByRole('link', { name: 'Créer un compte' }))
@@ -90,7 +90,7 @@ describe('closed sign-ups', () => {
     const { screen } = await renderApp('/sign-up', fakeApi(closed));
 
     await expect
-      .element(screen.getByText('Les inscriptions sont fermées pour le moment.'))
+      .element(screen.getByText("La création de compte n'est pas ouverte sur cette instance."))
       .toBeVisible();
     await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument();
     await expect.element(screen.getByRole('link', { name: 'Se connecter' })).toBeVisible();
@@ -108,7 +108,7 @@ describe('closed sign-ups', () => {
     await fillSignUp(screen);
 
     await expect
-      .element(screen.getByText('Les inscriptions sont fermées pour le moment.'))
+      .element(screen.getByText("La création de compte n'est pas ouverte sur cette instance."))
       .toBeVisible();
   });
 });

@@ -32,7 +32,7 @@
   "auth_password_too_long": "128 caractères au maximum.",
   "auth_password_compromised": "Ce mot de passe apparaît dans des fuites de données connues, choisis-en un autre.",
   "auth_password_check_unavailable": "Ce mot de passe n'a pas pu être vérifié pour le moment. Réessaie dans un instant.",
-  "auth_signups_closed": "Les inscriptions sont fermées pour le moment.",
+  "auth_signups_closed": "La création de compte n'est pas ouverte sur cette instance.",
   "auth_check_inbox_title": "Vérifie ta boîte mail",
   "auth_check_inbox_body": "Un e-mail vient de partir à {email}. Clique sur le lien qu'il contient pour continuer : il est valable 24 heures.",
   "auth_resend_link": "Renvoyer le lien",
