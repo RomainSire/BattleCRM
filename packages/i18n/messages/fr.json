@@ -1388,5 +1388,8 @@
   "site_language": "Langue",
   "site_not_found_title": "Page introuvable",
   "site_not_found_body": "Cette page n'existe pas, ou plus.",
-  "site_back_home": "Retour à l'accueil"
+  "site_back_home": "Retour à l'accueil",
+  "site_meta_home_description": "BattleCRM compare tes Positionnements, Champion contre Challenger, et te dit quand l'un fait mieux que l'autre, même avec quelques dizaines de contacts par mois.",
+  "site_meta_legal_description": "Mentions légales de BattleCRM : éditeur, hébergeur, données personnelles.",
+  "site_meta_image_alt": "BattleCRM : trouve la façon de te présenter qui marche, même avec peu de contacts."
 }
