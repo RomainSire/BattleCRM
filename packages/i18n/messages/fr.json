@@ -1376,5 +1376,17 @@
   "extension_same_name": "Même nom : {contact}",
   "extension_read_page_again": "Relire la page",
   "extension_unreadable_profile": "BattleCRM n'a pas pu lire ce profil : LinkedIn a peut-être changé sa présentation. Remplis les champs à la main.",
-  "extension_unreadable_search": "BattleCRM n'a repéré aucun résultat sur cette page : LinkedIn a peut-être changé sa présentation."
+  "extension_unreadable_search": "BattleCRM n'a repéré aucun résultat sur cette page : LinkedIn a peut-être changé sa présentation.",
+  "site_title": "BattleCRM : trouve la façon de te présenter qui marche",
+  "site_tagline": "Trouve la façon de te présenter qui marche, même avec peu de contacts.",
+  "site_skip_to_content": "Aller au contenu",
+  "site_sign_in": "Se connecter",
+  "site_signups_closed": "Inscriptions fermées pour l'instant",
+  "site_contact": "Me contacter",
+  "site_source_code": "Voir le code sur GitHub",
+  "site_legal_notice": "Mentions légales",
+  "site_language": "Langue",
+  "site_not_found_title": "Page introuvable",
+  "site_not_found_body": "Cette page n'existe pas, ou plus.",
+  "site_back_home": "Retour à l'accueil"
 }

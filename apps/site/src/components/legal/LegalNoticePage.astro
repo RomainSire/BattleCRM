@@ -1,0 +1,24 @@
+---
+/** The legal notice (spec landing §7): its text is Markdown, one file per language. */
+import { m } from '@battlecrm/i18n';
+
+import { Content as En } from '../../content/legal/en.md';
+import { Content as Fr } from '../../content/legal/fr.md';
+import type { Locale } from '../../i18n.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const title = m.site_legal_notice({}, { locale });
+const Content = locale === 'fr' ? Fr : En;
+---
+
+<BaseLayout locale={locale} page="legalNotice" title={`${title} · BattleCRM`}>
+  <article class="prose mx-auto max-w-3xl">
+    <h1 class="mb-6 text-3xl font-bold">{title}</h1>
+    <Content />
+  </article>
+</BaseLayout>

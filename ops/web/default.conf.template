@@ -32,13 +32,25 @@ server {
     }
 }
 
-# The landing page does not exist yet: its host answers without content.
+# The landing page (spec landing §8): static files, served even while the API restarts.
 server {
     listen 8080;
     server_name ${SITE_HOST};
+    root /usr/share/nginx/html/site;
+    error_page 404 /404.html;
 
+    # /mentions-legales is mentions-legales/index.html, served as it is: `$uri/` would redirect to
+    # /mentions-legales/ (spec landing §6: no redirect).
     location / {
+        try_files $uri $uri/index.html =404;
         include /etc/nginx/snippets/security-headers.conf;
-        return 204;
+        add_header Cache-Control "no-cache" always;
+    }
+
+    # Hashed file names, written by Astro: never stale.
+    location /_astro/ {
+        try_files $uri =404;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
     }
 }

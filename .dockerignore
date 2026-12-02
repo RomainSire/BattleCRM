@@ -7,9 +7,13 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !tsconfig*.json
+# Referenced by the root tsconfig.json, which Vite reads for files under node_modules (Astro's
+# config): a missing reference stops the landing's build.
+!e2e/tsconfig.json
 
 **/node_modules/
 **/dist/
 **/*.tsbuildinfo
 **/coverage/
 packages/i18n/src/paraglide/
+**/.astro/

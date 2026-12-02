@@ -1,0 +1,44 @@
+---
+/** nginx's 404 page, for both languages at once: it cannot know which one the visitor reads. */
+import { m } from '@battlecrm/i18n';
+
+import { locales, routes } from '../i18n.ts';
+import '../styles/site.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{m.site_not_found_title({}, { locale: 'fr' })} · BattleCRM</title>
+  </head>
+  <body>
+    <main class="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-8 px-4">
+      <a
+        href="/"
+        class="focus-ring flex items-center gap-2 self-start rounded-control font-semibold"
+      >
+        <img src="/logo.svg" alt="" width="28" height="28" />
+        BattleCRM
+      </a>
+      {locales.map((locale) => (
+        <section lang={locale} class="flex flex-col gap-2">
+          {locale === 'fr' ? (
+            <h1 class="text-2xl font-bold">{m.site_not_found_title({}, { locale })}</h1>
+          ) : (
+            <h2 class="text-2xl font-bold">{m.site_not_found_title({}, { locale })}</h2>
+          )}
+          <p class="text-muted-foreground">{m.site_not_found_body({}, { locale })}</p>
+          <a
+            href={routes.home[locale]}
+            class="focus-ring self-start rounded-control text-accent-text underline"
+          >
+            {m.site_back_home({}, { locale })}
+          </a>
+        </section>
+      ))}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+/**
+ * The home page, in one language: its sections, in the order of spec landing §2.
+ * One component per section, in this folder; the page files only pick the language.
+ */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from './Hero.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<BaseLayout locale={locale} page="home" title={m.site_title({}, { locale })}>
+  <Hero locale={locale} />
+</BaseLayout>

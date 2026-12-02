@@ -10,11 +10,11 @@
   "scripts": {
     "dev": "docker compose -f compose.dev.yml up --detach --wait && pnpm --parallel --filter @battlecrm/api --filter @battlecrm/web dev",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm --filter @battlecrm/site build",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint --type-aware --deny-warnings",
-    "typecheck": "tsc -b",
+    "typecheck": "tsc -b && pnpm --filter @battlecrm/site typecheck",
     "test": "vitest run",
     "build": "pnpm -r --if-present build",
     "e2e:up": "docker compose -f compose.e2e.yml up --detach --build --wait",
@@ -28,6 +28,7 @@
     "oxlint-tsgolint": "catalog:",
     "playwright": "catalog:",
     "prettier": "catalog:",
+    "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

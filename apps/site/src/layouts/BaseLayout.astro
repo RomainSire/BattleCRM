@@ -1,0 +1,52 @@
+---
+/**
+ * Every page of the landing: the document, its head (title, languages), the header and the footer.
+ * A page adds to the head through the `head` slot (meta tags) and to the header through `nav` (anchors).
+ */
+import { m } from '@battlecrm/i18n';
+
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import { locales, routes, type Locale, type PageId } from '../i18n.ts';
+import '../styles/site.css';
+
+interface Props {
+  locale: Locale;
+  /** The page, in the route map: its address in each language. */
+  page: PageId;
+  title: string;
+}
+
+const { locale, page, title } = Astro.props;
+const href = (target: Locale) => new URL(routes[page][target], Astro.site).href;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="canonical" href={href(locale)} />
+    {locales.map((other) => (
+      <link rel="alternate" hreflang={other} href={href(other)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={href('fr')} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#content"
+      class="focus-ring sr-only rounded-control bg-background px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+    >
+      {m.site_skip_to_content({}, { locale })}
+    </a>
+    <SiteHeader locale={locale} page={page}>
+      <slot name="nav" slot="nav" />
+    </SiteHeader>
+    <main id="content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} page={page} />
+  </body>
+</html>

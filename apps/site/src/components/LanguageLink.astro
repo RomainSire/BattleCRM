@@ -1,0 +1,17 @@
+---
+/** The same page in the other language, named in that language. */
+import { languageNames, otherLocale, routes, type Locale, type PageId } from '../i18n.ts';
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+  class?: string;
+}
+
+const { locale, page, class: className } = Astro.props;
+const target = otherLocale(locale);
+---
+
+<a href={routes[page][target]} hreflang={target} lang={target} class={className}>
+  {languageNames[target]}
+</a>

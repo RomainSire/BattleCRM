@@ -1,0 +1,39 @@
+---
+/** Contact, the source code, the legal notice and the other language (spec landing §1). */
+import { m } from '@battlecrm/i18n';
+
+import { routes, type Locale, type PageId } from '../i18n.ts';
+import { CONTACT_EMAIL, GITHUB_URL } from '../links.ts';
+import LanguageLink from './LanguageLink.astro';
+
+interface Props {
+  locale: Locale;
+  page: PageId;
+}
+
+const { locale, page } = Astro.props;
+const link = 'focus-ring rounded-control underline-offset-4 hover:underline';
+---
+
+<footer class="border-t text-muted-foreground">
+  <ul class="mx-auto flex max-w-5xl flex-wrap gap-x-6 gap-y-2 px-4 py-6">
+    <li>
+      <a href={`mailto:${CONTACT_EMAIL}`} class={link}>
+        {m.site_contact({}, { locale })}
+      </a>
+    </li>
+    <li>
+      <a href={GITHUB_URL} class={link}>
+        {m.site_source_code({}, { locale })}
+      </a>
+    </li>
+    <li>
+      <a href={routes.legalNotice[locale]} class={link}>
+        {m.site_legal_notice({}, { locale })}
+      </a>
+    </li>
+    <li>
+      <LanguageLink locale={locale} page={page} class={link} />
+    </li>
+  </ul>
+</footer>

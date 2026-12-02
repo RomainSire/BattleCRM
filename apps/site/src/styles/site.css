@@ -1,0 +1,38 @@
+@import 'tailwindcss';
+@import '@battlecrm/theme/theme.css';
+
+/* No JavaScript sets a theme class here: the page follows the system's colour scheme (spec landing §5). */
+:root {
+  color-scheme: light dark;
+}
+
+/* The landing reads as a page, not as the app's dense screens: larger body text. */
+body {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Prose written in Markdown (legal notice, “Pour les curieux”). */
+@utility prose {
+  & h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  & p,
+  & ul {
+    margin-bottom: 0.75rem;
+  }
+
+  & ul {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  & a {
+    color: var(--accent-text);
+    text-decoration: underline;
+  }
+}

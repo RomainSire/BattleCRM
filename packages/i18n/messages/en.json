@@ -1376,5 +1376,17 @@
   "extension_same_name": "Same name: {contact}",
   "extension_read_page_again": "Read the page again",
   "extension_unreadable_profile": "BattleCRM couldn't read this profile: LinkedIn may have changed its layout. Fill in the fields by hand.",
-  "extension_unreadable_search": "BattleCRM found no result on this page: LinkedIn may have changed its layout."
+  "extension_unreadable_search": "BattleCRM found no result on this page: LinkedIn may have changed its layout.",
+  "site_title": "BattleCRM: find the way to introduce yourself that works",
+  "site_tagline": "Find the way to introduce yourself that works, even with few contacts.",
+  "site_skip_to_content": "Skip to content",
+  "site_sign_in": "Sign in",
+  "site_signups_closed": "Sign-ups closed for now",
+  "site_contact": "Contact me",
+  "site_source_code": "See the code on GitHub",
+  "site_legal_notice": "Legal notice",
+  "site_language": "Language",
+  "site_not_found_title": "Page not found",
+  "site_not_found_body": "This page does not exist, or no longer does.",
+  "site_back_home": "Back to the home page"
 }

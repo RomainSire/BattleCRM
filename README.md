@@ -42,6 +42,7 @@ TypeScript de bout en bout, en monorepo pnpm :
 | `apps/web`          | SPA React 19 : TanStack Router et Query, Tailwind 4, composants shadcn (base React Aria) éjectés, PWA |
 | `apps/api`          | API Hono, Drizzle sur Postgres, Better Auth, migrations                                               |
 | `apps/extension`    | extension Firefox (WXT), distribuée en `.xpi` signé AMO non listé                                     |
+| `apps/site`         | landing page Astro statique (FR/EN), servie par l'image `web` sur `battlecrm.romainsire.com`          |
 | `e2e`               | tests de bout en bout Playwright, contre les images Docker                                            |
 | `packages/domain`   | règles métier pures, sans E/S, partagées par l'API et la SPA                                          |
 | `packages/contract` | schémas Zod et types de l'API                                                                         |
@@ -61,7 +62,7 @@ pnpm exec playwright install chromium firefox   # une fois par machine, pour les
 pnpm dev
 ```
 
-`pnpm dev` démarre le Postgres de développement (`compose.dev.yml`), puis l'API sur `http://localhost:3000` et la SPA sur `http://localhost:5173`, qui relaie `/api` vers l'API.
+`pnpm dev` démarre le Postgres de développement (`compose.dev.yml`), puis l'API sur `http://localhost:3000` et la SPA sur `http://localhost:5173`, qui relaie `/api` vers l'API. La landing page se lance à part : `pnpm --filter @battlecrm/site dev`, sur `http://localhost:4321`.
 
 Avant le premier lancement, et après chaque nouvelle migration :
 

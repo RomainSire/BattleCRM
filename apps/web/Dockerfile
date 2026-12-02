@@ -9,8 +9,9 @@ RUN pnpm fetch
 COPY . .
 # The version the SPA reports with its uncaught errors (spec stack §11).
 ARG VERSION=dev
-RUN pnpm install --offline --frozen-lockfile --filter @battlecrm/web... \
+RUN pnpm install --offline --frozen-lockfile --filter @battlecrm/web... --filter @battlecrm/site... \
   && VITE_APP_VERSION=$VERSION pnpm --filter @battlecrm/web build \
+  && pnpm --filter @battlecrm/site build \
   && mkdir -p apps/web/extension
 
 FROM nginxinc/nginx-unprivileged:1.30.5-alpine
@@ -18,6 +19,8 @@ FROM nginxinc/nginx-unprivileged:1.30.5-alpine
 COPY ops/web/default.conf.template /etc/nginx/templates/
 COPY ops/web/security-headers.conf /etc/nginx/snippets/
 COPY --from=build /repo/apps/web/dist /usr/share/nginx/html/app
+# The landing page (spec landing §8): static files only, served on SITE_HOST.
+COPY --from=build /repo/apps/site/dist /usr/share/nginx/html/site
 # The signed Firefox extension and its updates.json, put in apps/web/extension/ by release.yml (spec
 # extension §11). Empty in any other build: /extension/ then answers 404.
 COPY --from=build /repo/apps/web/extension /usr/share/nginx/html/app/extension

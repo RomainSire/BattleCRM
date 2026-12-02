@@ -1,0 +1,18 @@
+---
+/** The hook (spec landing §2.1): provisional, the logo and one sentence. */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="flex flex-col items-center gap-4 py-16 text-center">
+  <img src="/logo.svg" alt="" width="96" height="96" />
+  <h1 class="text-4xl font-bold">BattleCRM</h1>
+  <p class="max-w-xl text-xl text-muted-foreground">{m.site_tagline({}, { locale })}</p>
+</section>

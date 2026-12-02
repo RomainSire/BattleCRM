@@ -2,7 +2,9 @@
  * Design tokens of spec UX §2, shared by the SPA and the landing page.
  * One variable per meaning, in both themes. Red is the Error role alone: an input error, a failure;
  * never an outcome (no result, overdue, a rate), and no `--destructive`.
- * Import after `tailwindcss`. The dark theme is the `dark` class on <html>.
+ * Import after `tailwindcss`. Each token holds both themes through light-dark(): the used colour
+ * scheme picks one. The SPA sets it with the `dark` class on <html>; the landing page, which has no
+ * JavaScript to set a class, follows the system with `color-scheme: light dark`.
  */
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -11,62 +13,39 @@
   color-scheme: light;
 
   /* Zinc base. */
-  --background: #ffffff;
-  --foreground: #18181b;
-  --surface: #f4f4f5;
-  --muted-foreground: #63636b;
-  --border: #e4e4e7;
+  --background: light-dark(#ffffff, #18181b);
+  --foreground: light-dark(#18181b, #fafafa);
+  --surface: light-dark(#f4f4f5, #27272a);
+  --muted-foreground: light-dark(#63636b, #a1a1aa);
+  --border: light-dark(#e4e4e7, #3f3f46);
   /* Field outlines need 3:1 against the background (WCAG 1.4.11). */
   --input: #71717a;
 
   /* Accent (teal): main action, focus, Challenger, Battle, Activity. */
-  --accent: #0f766e;
-  --accent-foreground: #ffffff;
-  --accent-text: #0f766e;
+  --accent: light-dark(#0f766e, #2dd4bf);
+  --accent-foreground: light-dark(#ffffff, #18181b);
+  --accent-text: light-dark(#0f766e, #5eead4);
 
   /* Success (green): Trial in Success, goal reached. */
-  --success: #15803d;
+  --success: light-dark(#15803d, #4ade80);
 
   /* Overdue (amber): overdue Follow-ups, Allies to check in with, navigation counter. */
-  --overdue: #a84d06;
+  --overdue: light-dark(#a84d06, #f59e0b);
 
   /* Soon (light amber): Allies to check in with soon. */
-  --soon-text: #8a5a14;
-  --soon-gauge: #b07c1a;
+  --soon-text: light-dark(#8a5a14, #fcd34d);
+  --soon-gauge: light-dark(#b07c1a, #d4a24c);
 
   /* Neutral (grey): no result, in progress, Pool, archived, window elapsed. */
-  --neutral-dot: #a1a1aa;
-  --neutral-text: #63636b;
+  --neutral-dot: light-dark(#a1a1aa, #71717a);
+  --neutral-text: light-dark(#63636b, #a1a1aa);
 
   /* Error (red): an input error or a failure, text and field outline. Nothing else. */
-  --error: #b91c1c;
+  --error: light-dark(#b91c1c, #f87171);
 }
 
 .dark {
   color-scheme: dark;
-
-  --background: #18181b;
-  --foreground: #fafafa;
-  --surface: #27272a;
-  --muted-foreground: #a1a1aa;
-  --border: #3f3f46;
-  --input: #71717a;
-
-  --accent: #2dd4bf;
-  --accent-foreground: #18181b;
-  --accent-text: #5eead4;
-
-  --success: #4ade80;
-
-  --overdue: #f59e0b;
-
-  --soon-text: #fcd34d;
-  --soon-gauge: #d4a24c;
-
-  --neutral-dot: #71717a;
-  --neutral-text: #a1a1aa;
-
-  --error: #f87171;
 }
 
 @theme inline {

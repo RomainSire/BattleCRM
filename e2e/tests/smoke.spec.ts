@@ -47,13 +47,6 @@ test('a deep link serves the SPA, a missing asset or extension does not', async 
   expect(extension.status()).toBe(404);
 });
 
-test('the landing host answers without content until the landing exists', async ({ request }) => {
-  const response = await request.get('/', { headers: { Host: 'site.localhost' } });
-
-  expect(response.status()).toBe(204);
-  expect(response.headers()['strict-transport-security']).toContain('max-age=');
-});
-
 declare global {
   interface Window {
     /** Filled by the init script of the SPA test. */
