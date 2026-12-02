@@ -10,7 +10,7 @@ describe('the Battle island', () => {
     expect(view.text.state).toBe('Pas encore concluante');
     expect(view.text.championCounts).toBe('Succès : 4 · Sans suite : 7');
     expect(view.text.challengerCounts).toBe('Succès : 7 · Sans suite : 5');
-    expect(view.text.championPercent).toBe('15 %');
+    expect(view.text.championPercent).toBe('16 %');
     expect(view.text.challengerPercent).toBe('84 %');
     expect(view.text.sentence).toBe(
       'Le Challenger a 84 % de chances de faire mieux que le Champion. Il en faut 85 % pour conclure.',
@@ -67,6 +67,18 @@ describe('the Battle island', () => {
     expect(view.text.championHorizon).toBe('Essais : 25 sur 25 (Horizon)');
     expect(view.canAdd).toEqual({ champion: false, challenger: true });
     expect(view.state).not.toBe('horizon');
+  });
+
+  test('the two percentages always add up to 100', () => {
+    let counts = STARTING_BATTLE;
+    for (let index = 0; index < 8; index += 1) {
+      const view = describeBattle(counts, 'fr');
+      expect(
+        Number.parseInt(view.text.championPercent) + Number.parseInt(view.text.challengerPercent),
+      ).toBe(100);
+      expect(view.championShare).toBe(Number.parseInt(view.text.championPercent));
+      counts = addTrial(counts, 'champion', 'success');
+    }
   });
 
   test('speaks English', () => {

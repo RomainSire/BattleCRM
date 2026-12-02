@@ -237,7 +237,7 @@ const HOMES = [
     path: '/en/',
     sections: ['The problem', 'How it works', 'Day to day', 'Principles'],
     curious: 'For the curious',
-    curiousFigures: ['85%', '10 finished Trials', '5 successes', '25 Trials'],
+    curiousFigures: ['85%', '10 finished Trials', '5 Successes', '25 Trials'],
   },
 ] as const;
 

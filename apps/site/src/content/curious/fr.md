@@ -6,6 +6,6 @@ BattleCRM compare les deux Positionnements d'une Battle par une approche bayési
 
 Les Verdicts possibles : victoire du Challenger (il devient Champion), titre défendu, égalité, données insuffisantes ou Battle abandonnée. Sauf victoire du Challenger, le Champion garde son titre. Tu peux aussi déclarer un vainqueur que la règle ne désigne pas : le Verdict est alors marqué « désigné par l'Utilisateur » dans l'Historique des Champions.
 
-Pourquoi pas un test statistique classique ? Avec 10 à 25 Essais par Positionnement, il ne conclurait presque jamais. En contrepartie, entre deux Positionnements en réalité équivalents, la règle désigne un vainqueur dans 20 à 30 % des cas environ : se tromper coûte peu, et le titre est remis en jeu à la Battle suivante.
+Pourquoi pas un test fréquentiste ? Avec 10 à 25 Essais par Positionnement, il ne conclurait presque jamais. En contrepartie, entre deux Positionnements en réalité équivalents, la règle désigne un vainqueur dans 20 à 30 % des cas environ : se tromper coûte peu, et le titre est remis en jeu à la Battle suivante.
 
 Le raisonnement complet est dans l'[ADR 0001](https://github.com/RomainSire/BattleCRM/blob/main/docs/adr/0001-regle-de-victoire-bayesienne-sans-verrou.md), sur GitHub.

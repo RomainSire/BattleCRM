@@ -3,6 +3,7 @@
  * How it works (spec landing §2.3), in four steps: the Funnel of Stages, Positionings, the Battle, the
  * Win rule and the Champion history. The glossary's terms, capitalised, start here (spec landing §3).
  */
+import { DEFAULT_BATTLE_THRESHOLD } from '@battlecrm/domain';
 import { m } from '@battlecrm/i18n';
 
 import { Content as En } from '../../content/curious/en.md';
@@ -68,7 +69,12 @@ const number =
           </span>
           {m.site_how_win_title({}, { locale })}
         </h3>
-        <p>{m.site_how_win_body({}, { locale })}</p>
+        <p>
+          {m.site_how_win_body(
+            { threshold: Math.round(DEFAULT_BATTLE_THRESHOLD * 100) },
+            { locale },
+          )}
+        </p>
       </div>
       <Screenshot
         screen="champion-history"

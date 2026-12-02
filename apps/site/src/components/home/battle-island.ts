@@ -52,9 +52,13 @@ export type TextField =
   | 'challengerMinimum'
   | 'successesMinimum';
 
+/** A Positioning that reached the Horizon is no longer drawn: it takes no more Trials. */
+const belowHorizon = (counts: WinRuleCounts, side: Side) =>
+  startedTrials(counts[side]) < DEFAULT_BATTLE_HORIZON;
+
 /** One more finished Trial on one side; none once that side reached the Horizon. */
 export function addTrial(counts: WinRuleCounts, side: Side, outcome: Outcome): WinRuleCounts {
-  if (startedTrials(counts[side]) >= DEFAULT_BATTLE_HORIZON) return counts;
+  if (!belowHorizon(counts, side)) return counts;
   const trials = counts[side];
   return {
     ...counts,
@@ -65,8 +69,18 @@ export function addTrial(counts: WinRuleCounts, side: Side, outcome: Outcome): W
   };
 }
 
-/** A probability as a whole percentage, never rounded up to a threshold it has not reached. */
-const percentOf = (probability: number) => Math.floor(probability * 100);
+/**
+ * P(Challenger better) as two whole percentages that add up to 100: the side ahead is rounded down,
+ * never up to a threshold it has not reached, and the other side takes the rest.
+ */
+function percentages(probability: number): Record<Side, number> {
+  if (probability >= 0.5) {
+    const challenger = Math.floor(probability * 100);
+    return { challenger, champion: 100 - challenger };
+  }
+  const champion = Math.floor((1 - probability) * 100);
+  return { champion, challenger: 100 - champion };
+}
 
 /** What the island shows of a Battle, in one language. */
 export function describeBattle(counts: WinRuleCounts, locale: Locale): BattleView {
@@ -76,18 +90,28 @@ export function describeBattle(counts: WinRuleCounts, locale: Locale): BattleVie
   if (rule.state === 'conclusive') state = 'conclusive';
   else if (rule.state === 'draw' || rule.state === 'not_enough_data') state = 'horizon';
 
-  const challengerLeads = rule.probability >= 0.5;
-  const leads = (challengerLeads ? m.site_battle_leads_challenger : m.site_battle_leads_champion)(
-    { percent: percentOf(challengerLeads ? rule.probability : 1 - rule.probability) },
-    options,
-  );
-  const sentence = {
-    not_yet: `${leads} ${m.site_battle_to_conclude({ threshold: Math.round(DEFAULT_BATTLE_THRESHOLD * 100) }, options)}`,
-    conclusive: `${leads} ${m.site_battle_you_close({}, options)}`,
-    horizon: (rule.state === 'not_enough_data'
-      ? m.site_battle_not_enough_data
-      : m.site_battle_draw)({}, options),
-  }[state];
+  const percent = percentages(rule.probability);
+  const leader: Side = rule.probability >= 0.5 ? 'challenger' : 'champion';
+  const leads = (
+    leader === 'challenger' ? m.site_battle_leads_challenger : m.site_battle_leads_champion
+  )({ percent: percent[leader] }, options);
+  /** What each state reads: its badge, and the sentence under the gauge. */
+  const texts: Record<IslandState, { label: string; sentence: string }> = {
+    not_yet: {
+      label: m.site_battle_state_not_yet({}, options),
+      sentence: `${leads} ${m.site_battle_to_conclude({ threshold: Math.round(DEFAULT_BATTLE_THRESHOLD * 100) }, options)}`,
+    },
+    conclusive: {
+      label: m.site_battle_state_conclusive({}, options),
+      sentence: `${leads} ${m.site_battle_you_close({}, options)}`,
+    },
+    horizon: {
+      label: m.site_battle_state_horizon({}, options),
+      sentence: (rule.state === 'not_enough_data'
+        ? m.site_battle_not_enough_data
+        : m.site_battle_draw)({}, options),
+    },
+  };
 
   const minimum = {
     champion: rule.missing.champion === 0,
@@ -119,24 +143,20 @@ export function describeBattle(counts: WinRuleCounts, locale: Locale): BattleVie
   return {
     state,
     canAdd: {
-      champion: startedTrials(counts.champion) < DEFAULT_BATTLE_HORIZON,
-      challenger: startedTrials(counts.challenger) < DEFAULT_BATTLE_HORIZON,
+      champion: belowHorizon(counts, 'champion'),
+      challenger: belowHorizon(counts, 'challenger'),
     },
     minimum,
-    championShare: percentOf(1 - rule.probability),
+    championShare: percent.champion,
     text: {
-      state: {
-        not_yet: m.site_battle_state_not_yet,
-        conclusive: m.site_battle_state_conclusive,
-        horizon: m.site_battle_state_horizon,
-      }[state]({}, options),
-      sentence,
+      state: texts[state].label,
+      sentence: texts[state].sentence,
       championCounts: champion.counts,
       challengerCounts: challenger.counts,
       championHorizon: champion.horizon,
       challengerHorizon: challenger.horizon,
-      championPercent: m.site_battle_percent({ percent: percentOf(1 - rule.probability) }, options),
-      challengerPercent: m.site_battle_percent({ percent: percentOf(rule.probability) }, options),
+      championPercent: m.site_battle_percent({ percent: percent.champion }, options),
+      challengerPercent: m.site_battle_percent({ percent: percent.challenger }, options),
       championMinimum: champion.minimum,
       challengerMinimum: challenger.minimum,
       successesMinimum: m.site_battle_minimum_successes(

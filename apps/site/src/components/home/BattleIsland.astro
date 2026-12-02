@@ -143,10 +143,11 @@ const button =
     type Outcome,
     type Side,
   } from './battle-island.ts';
-  import type { Locale } from '../../i18n.ts';
+  import { locales } from '../../i18n.ts';
 
   for (const island of document.querySelectorAll<HTMLElement>('[data-battle-island]')) {
-    const locale = (island.dataset['locale'] === 'en' ? 'en' : 'fr') satisfies Locale;
+    const locale =
+      locales.find((candidate) => candidate === island.dataset['locale']) ?? locales[0];
     let counts = STARTING_BATTLE;
     let shownState = describeBattle(counts, locale).state;
 

@@ -42,7 +42,7 @@ const SCREENS: { screen: string; path: (seeded: Seeded) => string }[] = [
   },
   { screen: 'champion-history', path: () => '/battles?view=history' },
   { screen: 'circle', path: () => '/circle' },
-  { screen: 'indicators', path: () => '/insights' },
+  { screen: 'insights', path: () => '/insights' },
 ];
 
 test.describe.configure({ mode: 'serial' });
