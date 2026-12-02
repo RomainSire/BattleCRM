@@ -1,0 +1,88 @@
+---
+/**
+ * How it works (spec landing §2.3), in four steps: the Funnel of Stages, Positionings, the Battle, the
+ * Win rule and the Champion history. The glossary's terms, capitalised, start here (spec landing §3).
+ */
+import { m } from '@battlecrm/i18n';
+
+import { Content as En } from '../../content/curious/en.md';
+import { Content as Fr } from '../../content/curious/fr.md';
+import type { Locale } from '../../i18n.ts';
+import BattleIsland from './BattleIsland.astro';
+import Screenshot from './Screenshot.astro';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const Curious = locale === 'fr' ? Fr : En;
+const step = 'grid items-start gap-6 md:grid-cols-2';
+const number =
+  'mr-2 inline-flex size-8 items-center justify-center rounded-full bg-accent text-base text-accent-foreground';
+---
+
+<Section id="how-it-works" locale={locale}>
+  <ol class="flex flex-col gap-12">
+    <li class={step}>
+      <div>
+        <h3 class="mb-3 text-xl font-semibold">
+          <span class={number} aria-hidden="true">
+            1
+          </span>
+          {m.site_how_funnel_title({}, { locale })}
+        </h3>
+        <p>{m.site_how_funnel_body({}, { locale })}</p>
+      </div>
+      <Screenshot screen="funnel" locale={locale} alt={m.site_screenshot_funnel({}, { locale })} />
+    </li>
+    <li class={step}>
+      <div>
+        <h3 class="mb-3 text-xl font-semibold">
+          <span class={number} aria-hidden="true">
+            2
+          </span>
+          {m.site_how_positionings_title({}, { locale })}
+        </h3>
+        <p>{m.site_how_positionings_body({}, { locale })}</p>
+      </div>
+    </li>
+    <li class="flex flex-col gap-6">
+      <div class="max-w-3xl">
+        <h3 class="mb-3 text-xl font-semibold">
+          <span class={number} aria-hidden="true">
+            3
+          </span>
+          {m.site_how_battle_title({}, { locale })}
+        </h3>
+        <p>{m.site_how_battle_body({}, { locale })}</p>
+      </div>
+      <BattleIsland locale={locale} level={4} />
+    </li>
+    <li class={step}>
+      <div>
+        <h3 class="mb-3 text-xl font-semibold">
+          <span class={number} aria-hidden="true">
+            4
+          </span>
+          {m.site_how_win_title({}, { locale })}
+        </h3>
+        <p>{m.site_how_win_body({}, { locale })}</p>
+      </div>
+      <Screenshot
+        screen="champion-history"
+        locale={locale}
+        alt={m.site_screenshot_champion_history({}, { locale })}
+      />
+    </li>
+  </ol>
+  <details class="mt-12 max-w-3xl rounded-card border px-5 py-3">
+    <summary class="focus-ring cursor-pointer rounded-control font-semibold">
+      {m.site_how_curious({}, { locale })}
+    </summary>
+    <div class="prose mt-4">
+      <Curious />
+    </div>
+  </details>
+</Section>

@@ -11,14 +11,14 @@ import { describeBattle, STARTING_BATTLE, type Side, type TextField } from './ba
 
 interface Props {
   locale: Locale;
-  /** The level of its title: 3 inside “How it works”. */
-  level?: 2 | 3;
+  /** The level of its title: 4 inside a step of “How it works”. */
+  level?: 2 | 3 | 4;
 }
 
 const { locale, level = 3 } = Astro.props;
 const options = { locale };
 const view = describeBattle(STARTING_BATTLE, locale);
-const Heading = level === 2 ? 'h2' : 'h3';
+const Heading = `h${level}` as const;
 const sides: { side: Side; name: string }[] = [
   { side: 'champion', name: m.site_battle_champion({}, options) },
   { side: 'challenger', name: m.site_battle_challenger({}, options) },
@@ -39,7 +39,7 @@ const button =
   class="flex flex-col gap-4 rounded-card border bg-surface p-4 sm:p-6"
 >
   <div class="flex flex-col gap-1">
-    <Heading id="battle-island-title" class="text-xl font-semibold">
+    <Heading id="battle-island-title" class="text-lg font-semibold">
       {m.site_battle_title({}, options)}
     </Heading>
     <p>{m.site_battle_intro({}, options)}</p>

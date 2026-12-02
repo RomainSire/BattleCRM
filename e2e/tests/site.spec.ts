@@ -225,6 +225,203 @@ test.describe('the Battle island', () => {
   });
 });
 
+/** The home page in each language: its sections, in the order of spec landing §2, each listed in the header. */
+const HOMES = [
+  {
+    path: '/',
+    sections: ['Le problème', 'Comment ça marche', 'Au quotidien', 'Principes'],
+    curious: 'Pour les curieux',
+    curiousFigures: ['85 %', '10 Essais terminés', '5 succès', '25 Essais'],
+  },
+  {
+    path: '/en/',
+    sections: ['The problem', 'How it works', 'Day to day', 'Principles'],
+    curious: 'For the curious',
+    curiousFigures: ['85%', '10 finished Trials', '5 successes', '25 Trials'],
+  },
+] as const;
+
+const ADR_0001 =
+  'https://github.com/RomainSire/BattleCRM/blob/main/docs/adr/0001-regle-de-victoire-bayesienne-sans-verrou.md';
+
+for (const home of HOMES) {
+  test(`${home.path} tells its sections in order, each reached from the header`, async ({
+    page,
+  }) => {
+    await page.goto(SITE + home.path);
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+      ...home.sections,
+    ]);
+
+    const nav = page.getByRole('banner').getByRole('navigation');
+    for (const name of home.sections) {
+      await nav.getByRole('link', { name, exact: true }).click();
+      const section = page.getByRole('region', { name, exact: true });
+      await expect(section).toBeInViewport();
+      expect(new URL(page.url()).hash).toBe(`#${await section.getAttribute('id')}`);
+    }
+  });
+
+  test.describe(`${home.path} without JavaScript`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the curious reader unfolds the Win rule, with its figures and the ADR', async ({
+      page,
+    }) => {
+      await page.goto(SITE + home.path);
+      const curious = page.locator('details', { hasText: home.curious });
+      await expect(curious).not.toHaveAttribute('open');
+      await curious.getByText(home.curious).click();
+      for (const figure of home.curiousFigures) await expect(curious).toContainText(figure);
+      await expect(curious.getByRole('link', { name: /ADR 0001/ })).toHaveAttribute(
+        'href',
+        ADR_0001,
+      );
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${home.path} shows the screenshots of the ${theme} theme`, async ({ page }) => {
+      await page.goto(SITE + home.path);
+      // Firefox under Playwright drops the emulated scheme as it navigates.
+      await page.emulateMedia({ colorScheme: theme });
+      const screenshots = page.getByRole('main').locator('picture img');
+      await expect(screenshots).not.toHaveCount(0);
+      for (const image of await screenshots.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((element: HTMLImageElement) => element.currentSrc))
+          .toMatch(
+            new RegExp(
+              `/screenshots/[a-z-]+\\.${home.path === '/' ? 'fr' : 'en'}\\.${theme}\\.webp$`,
+            ),
+          );
+      }
+    });
+  }
+}
+
+/** The address the landing is published at: canonical, Open Graph and sitemap URLs use it. */
+const PUBLIC = 'https://battlecrm.romainsire.com';
+
+const META = [
+  {
+    path: '/',
+    locale: 'fr_FR',
+    title: 'BattleCRM : trouve la façon de te présenter qui marche',
+    description:
+      "BattleCRM compare tes Positionnements, Champion contre Challenger, et te dit quand l'un fait mieux que l'autre, même avec quelques dizaines de contacts par mois.",
+    image: '/og/fr.png',
+  },
+  {
+    path: '/en/',
+    locale: 'en_US',
+    title: 'BattleCRM: find the way to introduce yourself that works',
+    description:
+      'BattleCRM pits your Positionings against each other, Champion against Challenger, and tells you when one does better, even with a few dozen contacts a month.',
+    image: '/og/en.png',
+  },
+  {
+    path: '/mentions-legales',
+    locale: 'fr_FR',
+    title: 'Mentions légales · BattleCRM',
+    description: 'Mentions légales de BattleCRM : éditeur, hébergeur, données personnelles.',
+    image: '/og/fr.png',
+  },
+  {
+    path: '/en/legal-notice',
+    locale: 'en_US',
+    title: 'Legal notice · BattleCRM',
+    description: 'Legal notice of BattleCRM: publisher, host, personal data.',
+    image: '/og/en.png',
+  },
+] as const;
+
+const meta = (page: Page, attribute: 'name' | 'property', key: string) =>
+  page.locator(`meta[${attribute}="${key}"]`);
+
+for (const landing of META) {
+  test(`${landing.path} has its title, description and sharing card`, async ({ page, request }) => {
+    await page.goto(SITE + landing.path);
+
+    await expect(page).toHaveTitle(landing.title);
+    await expect(meta(page, 'name', 'description')).toHaveAttribute('content', landing.description);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new URL(landing.path, PUBLIC).href,
+    );
+
+    // Open Graph and Twitter: the same title and description, the image of the language.
+    await expect(meta(page, 'property', 'og:type')).toHaveAttribute('content', 'website');
+    await expect(meta(page, 'property', 'og:site_name')).toHaveAttribute('content', 'BattleCRM');
+    await expect(meta(page, 'property', 'og:locale')).toHaveAttribute('content', landing.locale);
+    await expect(meta(page, 'property', 'og:url')).toHaveAttribute(
+      'content',
+      new URL(landing.path, PUBLIC).href,
+    );
+    await expect(meta(page, 'property', 'og:title')).toHaveAttribute('content', landing.title);
+    await expect(meta(page, 'property', 'og:description')).toHaveAttribute(
+      'content',
+      landing.description,
+    );
+    await expect(meta(page, 'property', 'og:image')).toHaveAttribute(
+      'content',
+      PUBLIC + landing.image,
+    );
+    await expect(meta(page, 'property', 'og:image:width')).toHaveAttribute('content', '1200');
+    await expect(meta(page, 'property', 'og:image:height')).toHaveAttribute('content', '630');
+    await expect(meta(page, 'property', 'og:image:alt')).toHaveAttribute('content', /^BattleCRM/);
+    await expect(meta(page, 'name', 'twitter:card')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    );
+
+    const image = await request.get(SITE + landing.image);
+    expect(image.status()).toBe(200);
+    expect(image.headers()['content-type']).toBe('image/png');
+
+    // The favicon is the logo (BattleCRM_logo.svg, cleaned up).
+    const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+    expect(icon).toBe('/logo.svg');
+    const favicon = await request.get(SITE + icon);
+    expect(favicon.status()).toBe(200);
+    expect(favicon.headers()['content-type']).toContain('image/svg+xml');
+    const touchIcon = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+    expect((await request.get(SITE + touchIcon)).status()).toBe(200);
+  });
+}
+
+test('robots.txt allows everything and points to the sitemap, which lists every page', async ({
+  request,
+}) => {
+  const robots = await request.get(SITE + '/robots.txt');
+  expect(robots.status()).toBe(200);
+  const rules = await robots.text();
+  expect(rules).toContain('User-agent: *');
+  expect(rules).toContain('Allow: /');
+  expect(rules).not.toContain('Disallow');
+  expect(rules).toContain(`Sitemap: ${PUBLIC}/sitemap-index.xml`);
+
+  const index = await (await request.get(SITE + '/sitemap-index.xml')).text();
+  expect(index).toContain(`<loc>${PUBLIC}/sitemap-0.xml</loc>`);
+  const sitemap = await (await request.get(SITE + '/sitemap-0.xml')).text();
+  const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  // At their canonical address: no trailing slash on the legal notice.
+  expect(new Set(pages)).toEqual(
+    new Set(['/', '/en/', '/en/legal-notice', '/mentions-legales'].map((path) => PUBLIC + path)),
+  );
+  expect(pages).toHaveLength(4);
+  // Each page names its other language, legal notice included, though its address differs.
+  expect(sitemap).toContain(
+    `<xhtml:link rel="alternate" hreflang="en" href="${PUBLIC}/en/legal-notice"/>`,
+  );
+  expect(sitemap).toContain(
+    `<xhtml:link rel="alternate" hreflang="fr" href="${PUBLIC}/mentions-legales"/>`,
+  );
+  expect(sitemap).toContain(`<xhtml:link rel="alternate" hreflang="en" href="${PUBLIC}/en/"/>`);
+  expect(sitemap).not.toContain('404');
+});
+
 declare global {
   interface Window {
     /** Filled by the init script of `open`. */

@@ -1,0 +1,44 @@
+---
+/**
+ * A screenshot of the app in the language of the page and the theme of the system (spec landing §5):
+ * `public/screenshots/<screen>.<locale>.<theme>.webp`, written by the screenshot script of `e2e/`.
+ */
+import type { Locale } from '../../i18n.ts';
+
+/** The screens the script takes, with the size of their images: the room they hold before loading. */
+const sizes = {
+  today: [1440, 900],
+  funnel: [1440, 900],
+  battle: [1440, 900],
+  'champion-history': [1440, 900],
+  circle: [1440, 900],
+  indicators: [1440, 900],
+  extension: [380, 860],
+} as const;
+
+interface Props {
+  screen: keyof typeof sizes;
+  locale: Locale;
+  alt: string;
+  /** The hook's screenshot is in view on arrival: it loads at once, the others when scrolled to. */
+  eager?: boolean;
+  class?: string | undefined;
+}
+
+const { screen, locale, alt, eager = false, class: className } = Astro.props;
+const [width, height] = sizes[screen];
+const src = (theme: 'light' | 'dark') => `/screenshots/${screen}.${locale}.${theme}.webp`;
+---
+
+<picture class:list={['block', className]}>
+  <source srcset={src('dark')} media="(prefers-color-scheme: dark)" />
+  <img
+    src={src('light')}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    class="h-auto w-full rounded-card border shadow-sm"
+  />
+</picture>

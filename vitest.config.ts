@@ -48,6 +48,15 @@ export default defineConfig({
         },
       },
       {
+        // The fictitious data the screenshots of the landing page are taken with (e2e/screenshots).
+        test: {
+          name: 'screenshots',
+          root: 'e2e',
+          include: ['screenshots/**/*.test.ts'],
+          environment: 'node',
+        },
+      },
+      {
         test: {
           name: 'api',
           root: 'apps/api',

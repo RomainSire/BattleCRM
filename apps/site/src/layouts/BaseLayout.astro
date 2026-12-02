@@ -1,6 +1,7 @@
 ---
 /**
- * Every page of the landing: the document, its head (title, languages), the header and the footer.
+ * Every page of the landing: the document, its head (title, description, languages, sharing card,
+ * favicon), the header and the footer.
  * A page adds to the head through the `head` slot (meta tags) and to the header through `nav` (anchors).
  */
 import { m } from '@battlecrm/i18n';
@@ -15,10 +16,16 @@ interface Props {
   /** The page, in the route map: its address in each language. */
   page: PageId;
   title: string;
+  /** What search engines and sharing cards show under the title. */
+  description: string;
 }
 
-const { locale, page, title } = Astro.props;
+const { locale, page, title, description } = Astro.props;
 const href = (target: Locale) => new URL(routes[page][target], Astro.site).href;
+// One static sharing image per language: the logo and the tagline (spec landing §6).
+const image = new URL(`/og/${locale}.png`, Astro.site).href;
+const imageAlt = m.site_meta_image_alt({}, { locale });
+const ogLocale: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US' };
 ---
 
 <!doctype html>
@@ -27,11 +34,26 @@ const href = (target: Locale) => new URL(routes[page][target], Astro.site).href;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="canonical" href={href(locale)} />
     {locales.map((other) => (
       <link rel="alternate" hreflang={other} href={href(other)} />
     ))}
     <link rel="alternate" hreflang="x-default" href={href('fr')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BattleCRM" />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    <meta property="og:url" content={href(locale)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
   <body class="flex min-h-screen flex-col">

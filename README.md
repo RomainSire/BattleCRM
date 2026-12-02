@@ -92,6 +92,16 @@ pnpm --filter @battlecrm/extension build
 
 Les tests de l'API créent et migrent leur propre base : ils ont seulement besoin que le Postgres de dev tourne (`docker compose -f compose.dev.yml up -d`).
 
+### Captures de la landing page
+
+Les captures de l'app montrées par la landing page sont produites à la demande, jamais en CI, contre la pile e2e :
+
+```sh
+pnpm e2e:up && pnpm screenshots; pnpm e2e:down
+```
+
+Le script (`e2e/screenshots/`) remplit un compte par langue avec des données fictives (`scene.ts`), photographie sept écrans en FR/EN et en clair/sombre, et écrit les 28 images WebP dans `apps/site/public/screenshots/`, où elles sont versionnées. Le popup de l'extension est pris seul, son background remplacé par des réponses fixes : rien de LinkedIn n'apparaît.
+
 ### Règles du dépôt
 
 - Tout le code est en anglais (fichiers, identifiants, tables, endpoints, commentaires). Les termes du domaine prennent la ligne `_EN_` de [`CONTEXT.md`](CONTEXT.md) ; une notion sans terme au glossaire y est ajoutée d'abord.
