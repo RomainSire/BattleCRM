@@ -66,7 +66,7 @@ const ogLocale: Record<Locale, string> = { fr: 'fr_FR', en: 'en_US' };
     <SiteHeader locale={locale} page={page}>
       <slot name="nav" slot="nav" />
     </SiteHeader>
-    <main id="content" class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+    <main id="content" class="w-full flex-1">
       <slot />
     </main>
     <SiteFooter locale={locale} page={page} />

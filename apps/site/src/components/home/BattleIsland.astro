@@ -1,13 +1,24 @@
 ---
 /**
  * The Battle island (spec landing §4): a Battle already under way, judged by the Win rule of
- * packages/domain. Rendered here in its starting state, which reads whole without JavaScript; the
- * script below reveals the gestures (add a Trial, start over) and renders every view after one.
+ * packages/domain and drawn like the app's Battle panel (its pills, its gauge, its Progress). Rendered
+ * here in its starting state, which reads whole without JavaScript; the script below reveals the
+ * gestures (add a Trial, start over) and renders every view after one.
+ *
+ * The CSP allows no style attribute: the gauge is an SVG, placed by its attributes.
  */
 import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
-import { describeBattle, STARTING_BATTLE, type Side, type TextField } from './battle-island.ts';
+import Icon from '../Icon.astro';
+import {
+  describeBattle,
+  GAUGE_ZONE,
+  sidesOf,
+  STARTING_BATTLE,
+  type Side,
+  type TextField,
+} from './battle-island.ts';
 
 interface Props {
   locale: Locale;
@@ -19,119 +30,186 @@ const { locale, level = 3 } = Astro.props;
 const options = { locale };
 const view = describeBattle(STARTING_BATTLE, locale);
 const Heading = `h${level}` as const;
-const sides: { side: Side; name: string }[] = [
-  { side: 'champion', name: m.site_battle_champion({}, options) },
-  { side: 'challenger', name: m.site_battle_challenger({}, options) },
+const labels = sidesOf(locale);
+const sides: { side: Side; role: string }[] = [
+  { side: 'champion', role: m.battle_champion({}, options) },
+  { side: 'challenger', role: m.battle_challenger({}, options) },
 ];
-const minima: { field: TextField; key: keyof typeof view.minimum }[] = [
-  { field: 'championMinimum', key: 'champion' },
-  { field: 'challengerMinimum', key: 'challenger' },
-  { field: 'successesMinimum', key: 'successes' },
+const progress: { field: TextField; key: keyof typeof view.minimum }[] = [
+  { field: 'championProgress', key: 'champion' },
+  { field: 'challengerProgress', key: 'challenger' },
+  { field: 'successesProgress', key: 'successes' },
 ];
+const thresholdText = m.battle_percent({ percent: 100 - GAUGE_ZONE }, options);
+const pill =
+  'inline-flex max-w-full items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold';
 const button =
-  'focus-ring rounded-control border border-input bg-background px-3 py-1.5 text-sm font-medium aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
+  'focus-ring inline-flex items-center gap-1 rounded-control border border-input bg-background px-2.5 py-1 text-sm font-medium transition-colors hover:bg-surface aria-disabled:cursor-not-allowed aria-disabled:opacity-50';
 ---
 
 <section
   data-battle-island
   data-locale={locale}
   aria-labelledby="battle-island-title"
-  class="flex flex-col gap-4 rounded-card border bg-surface p-4 sm:p-6"
+  class="relative overflow-hidden rounded-2xl border bg-background shadow-xl shadow-accent/10"
 >
-  <div class="flex flex-col gap-1">
-    <Heading id="battle-island-title" class="text-lg font-semibold">
+  <div class="flex items-center gap-2 border-b bg-surface/60 px-4 py-2.5 sm:px-6">
+    <Icon name="swords" class="size-4 text-accent-text" />
+    <Heading id="battle-island-title" class="text-sm font-semibold">
       {m.site_battle_title({}, options)}
     </Heading>
-    <p>{m.site_battle_intro({}, options)}</p>
-    <p data-island-control hidden class="text-muted-foreground">
-      {m.site_battle_hint({}, options)}
-    </p>
-  </div>
-
-  <div class="grid gap-4 sm:grid-cols-2">
-    {sides.map(({ side, name }) => (
-      <div
-        role="group"
-        aria-labelledby={`battle-island-${side}`}
-        class="flex flex-col gap-1 rounded-card border bg-background p-3"
-      >
-        <p
-          id={`battle-island-${side}`}
-          class:list={[
-            'font-semibold',
-            side === 'challenger' ? 'text-accent-text' : 'text-neutral-text',
-          ]}
-        >
-          {name}
-        </p>
-        <p data-field={`${side}Counts`}>{view.text[`${side}Counts`]}</p>
-        <p data-field={`${side}Horizon`} class="text-sm text-muted-foreground">
-          {view.text[`${side}Horizon`]}
-        </p>
-        <div data-island-control hidden class="mt-1 flex flex-wrap gap-2">
-          <button type="button" class={button} data-side={side} data-outcome="success">
-            {m.site_battle_add_success({}, options)}
-          </button>
-          <button type="button" class={button} data-side={side} data-outcome="noResult">
-            {m.site_battle_add_no_result({}, options)}
-          </button>
-        </div>
-      </div>
-    ))}
-  </div>
-
-  <!-- The gauge, P(Champion better) from the left: its sentence says it all. -->
-  <div aria-hidden="true" class="flex flex-col gap-1">
-    <meter
-      data-gauge
-      min="0"
-      max="100"
-      value={view.championShare}
-      class="h-4 w-full appearance-none overflow-hidden rounded-full border border-input bg-accent [&::-moz-meter-bar]:bg-neutral-dot [&::-webkit-meter-bar]:border-0 [&::-webkit-meter-bar]:bg-accent [&::-webkit-meter-optimum-value]:bg-neutral-dot"
-    ></meter>
-    <div class="flex justify-between text-sm font-semibold">
-      <span class="text-neutral-text">
-        {sides[0]?.name}
-        <span data-field="championPercent">{view.text.championPercent}</span>
-      </span>
-      <span class="text-accent-text">
-        {sides[1]?.name}
-        <span data-field="challengerPercent">{view.text.challengerPercent}</span>
-      </span>
-    </div>
-  </div>
-  <p data-field="sentence">{view.text.sentence}</p>
-
-  <p aria-live="polite" class="self-start">
-    <span
-      data-field="state"
-      data-state={view.state}
-      class="inline-block rounded-control border px-2 py-0.5 font-semibold data-[state=conclusive]:border-accent data-[state=conclusive]:bg-accent data-[state=conclusive]:text-accent-foreground"
-    >
-      {view.text.state}
+    <span class="ml-auto text-sm text-muted-foreground">
+      {m.standard_stage_outreach({}, options)}
     </span>
-  </p>
+  </div>
 
-  <div class="flex flex-col gap-1 text-sm">
-    <p class="font-semibold">{m.site_battle_minimum_title({}, options)}</p>
-    <ul class="flex flex-col gap-0.5">
-      {minima.map(({ field, key }) => (
+  <div class="flex flex-col gap-4 p-4 sm:p-6">
+    <!-- Champion X against Challenger Y, as in the app: the role under each pill, never the colour alone. -->
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div class="flex flex-wrap items-start gap-x-3 gap-y-1">
+        {sides.map(({ side, role }, index) => (
+          <>
+            {index === 1 && (
+              <>
+                <Icon name="swords" class="mt-1.5 size-6 text-accent-text" />
+                <span class="sr-only"> {m.battles_against({}, options)} </span>
+              </>
+            )}
+            <span class="flex min-w-0 flex-col-reverse items-center gap-0.5">
+              <span id={`battle-island-${side}`} class="px-1 text-sm text-muted-foreground">
+                {role}
+              </span>
+              <span
+                class:list={[
+                  pill,
+                  side === 'champion'
+                    ? 'border-neutral-text/60 bg-surface text-foreground'
+                    : 'border-accent-text bg-accent/10 text-accent-text',
+                ]}
+              >
+                {side === 'champion' && <Icon name="crown" class="size-4 text-neutral-text" />}
+                <span class="truncate">{labels[side]}</span>
+              </span>
+            </span>
+          </>
+        ))}
+      </div>
+      <p aria-live="polite" class="text-sm">
+        <span
+          data-field="state"
+          data-state={view.state}
+          class="inline-block rounded-full border px-2.5 py-0.5 font-medium text-muted-foreground data-[state=conclusive]:border-accent data-[state=conclusive]:bg-accent data-[state=conclusive]:text-accent-foreground"
+        >
+          {view.text.state}
+        </span>
+      </p>
+    </div>
+
+    <p data-field="sentence" class="text-lg leading-snug">
+      {view.text.sentence}
+    </p>
+
+    <!-- The banner, once conclusive (accent) or at the Horizon (neutral), as in the app. -->
+    <div
+      data-banner={view.state}
+      hidden={view.state === 'not_yet'}
+      class="rounded-card border p-3 data-[banner=conclusive]:border-accent-text/50 data-[banner=conclusive]:bg-accent/10 data-[banner=horizon]:bg-surface"
+    >
+      <p>
+        <strong data-field="bannerTitle">{view.text.bannerTitle}</strong>{' '}
+        <span data-field="banner">{view.text.banner}</span>
+      </p>
+    </div>
+
+    <!-- The gauge, P(Challenger better), the threshold zone of each side at its end: decorative, the sentence says it all. -->
+    <div aria-hidden="true" class="flex flex-col gap-1 py-1">
+      <div class="flex justify-between gap-2 text-sm font-semibold">
+        <span class="truncate text-neutral-text">{labels.champion}</span>
+        <span class="truncate text-accent-text">{labels.challenger}</span>
+      </div>
+      <svg class="h-5 w-full overflow-visible">
+        <defs>
+          <clipPath id="battle-island-track">
+            <rect width="100%" height="100%" rx="10"></rect>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#battle-island-track)">
+          <rect width="100%" height="100%" class="fill-surface"></rect>
+          <rect width={`${GAUGE_ZONE}%`} height="100%" class="fill-neutral-dot/40"></rect>
+          <rect
+            x={`${100 - GAUGE_ZONE}%`}
+            width={`${GAUGE_ZONE}%`}
+            height="100%"
+            class="fill-accent/30"
+          ></rect>
+        </g>
+        <rect width="100%" height="100%" rx="10" fill="none" class="stroke-input"></rect>
+        <svg
+          data-gauge-mark
+          x={`${view.position}%`}
+          class="overflow-visible transition-[x] duration-500 ease-out motion-reduce:transition-none"
+        >
+          <rect x="-3" y="-6" width="6" height="32" rx="3" class="fill-foreground"></rect>
+        </svg>
+      </svg>
+      <div class="flex justify-between text-sm text-muted-foreground">
+        <span>{thresholdText}</span>
+        <span>{thresholdText}</span>
+      </div>
+    </div>
+
+    <ul class="flex flex-col gap-1 text-sm">
+      {progress.map(({ field, key }) => (
         <li
-          data-field={field}
           data-minimum={key}
           data-reached={String(view.minimum[key])}
-          class="data-[reached=false]:text-muted-foreground"
+          class="group flex items-center gap-1.5"
         >
-          {view.text[field]}
+          <Icon name="check" class="size-4 text-success group-data-[reached=false]:invisible" />
+          <span data-field={field}>{view.text[field]}</span>
         </li>
       ))}
     </ul>
   </div>
 
-  <div data-island-control hidden>
-    <button type="button" class={button} data-reset>
-      {m.site_battle_reset({}, options)}
-    </button>
+  <!-- The visitor's side of the table: add Trials, start over. Shown only with JavaScript. -->
+  <div
+    data-island-control
+    hidden
+    class="flex flex-col gap-3 border-t bg-surface/60 px-4 py-4 sm:px-6"
+  >
+    <p class="text-sm text-muted-foreground">{m.site_battle_hint({}, options)}</p>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      {sides.map(({ side }) => (
+        <div
+          role="group"
+          aria-labelledby={`battle-island-${side}-controls`}
+          class="flex flex-wrap items-center gap-2"
+        >
+          <span
+            id={`battle-island-${side}-controls`}
+            class:list={[
+              'basis-full text-sm font-semibold sm:basis-auto',
+              side === 'challenger' ? 'text-accent-text' : 'text-neutral-text',
+            ]}
+          >
+            {labels[side]}
+          </span>
+          <button type="button" class={button} data-side={side} data-outcome="success">
+            <Icon name="plus" class="size-3.5" />
+            {m.site_battle_add_success({}, options)}
+          </button>
+          <button type="button" class={button} data-side={side} data-outcome="noResult">
+            <Icon name="plus" class="size-3.5" />
+            {m.site_battle_add_no_result({}, options)}
+          </button>
+        </div>
+      ))}
+      <button type="button" class:list={[button, 'sm:ml-auto']} data-reset>
+        <Icon name="rotate-ccw" class="size-3.5" />
+        {m.site_battle_reset({}, options)}
+      </button>
+    </div>
   </div>
 </section>
 
@@ -161,11 +239,14 @@ const button =
       }
       island.querySelector<HTMLElement>('[data-field="state"]')!.dataset['state'] = view.state;
       shownState = view.state;
+      const banner = island.querySelector<HTMLElement>('[data-banner]')!;
+      banner.dataset['banner'] = view.state;
+      banner.hidden = view.state === 'not_yet';
       for (const [key, reached] of Object.entries(view.minimum)) {
         island.querySelector<HTMLElement>(`[data-minimum="${key}"]`)!.dataset['reached'] =
           String(reached);
       }
-      island.querySelector<HTMLMeterElement>('[data-gauge]')!.value = view.championShare;
+      island.querySelector('[data-gauge-mark]')!.setAttribute('x', `${view.position}%`);
       for (const add of island.querySelectorAll<HTMLButtonElement>('[data-side]')) {
         // Not `disabled`: the button keeps the focus of whoever just used it.
         add.setAttribute('aria-disabled', String(!view.canAdd[add.dataset['side'] as Side]));
@@ -174,7 +255,7 @@ const button =
 
     island.addEventListener('click', (event) => {
       const target = (event.target as Element).closest<HTMLButtonElement>('button');
-      if (!target) return;
+      if (!target || target.getAttribute('aria-disabled') === 'true') return;
       if (target.dataset['reset'] !== undefined) counts = STARTING_BATTLE;
       else
         counts = addTrial(

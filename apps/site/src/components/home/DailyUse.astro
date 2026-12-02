@@ -3,6 +3,8 @@
 import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
+import Icon from '../Icon.astro';
+import type { IconName } from '../icons.ts';
 import Screenshot from './Screenshot.astro';
 import Section from './Section.astro';
 
@@ -11,48 +13,96 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const features = [
+const options = { locale };
+type Feature = {
+  /** The icon of the screen in the app's menu. */
+  icon: IconName;
+  title: (inputs: object, options: { locale: Locale }) => string;
+  body: (inputs: object, options: { locale: Locale }) => string;
+  screenshot?: {
+    screen: 'today' | 'circle' | 'insights' | 'extension';
+    alt: (inputs: object, options: { locale: Locale }) => string;
+    narrow?: boolean;
+  };
+};
+const features: Feature[] = [
   {
+    icon: 'sun',
     title: m.site_daily_today_title,
     body: m.site_daily_today_body,
     screenshot: { screen: 'today', alt: m.site_screenshot_today },
   },
-  { title: m.site_daily_follow_ups_title, body: m.site_daily_follow_ups_body },
   {
+    icon: 'star',
     title: m.site_daily_circle_title,
     body: m.site_daily_circle_body,
     screenshot: { screen: 'circle', alt: m.site_screenshot_circle },
   },
   {
+    icon: 'chart-line',
     title: m.site_daily_insights_title,
     body: m.site_daily_insights_body,
     screenshot: { screen: 'insights', alt: m.site_screenshot_insights },
   },
   {
+    icon: 'puzzle',
     title: m.site_daily_extension_title,
     body: m.site_daily_extension_body,
     screenshot: { screen: 'extension', alt: m.site_screenshot_extension, narrow: true },
   },
-] as const;
+];
+const badge =
+  'mb-4 inline-flex size-12 items-center justify-center rounded-xl bg-accent/10 text-accent-text ring-1 ring-accent-text/30';
 ---
 
 <Section id="daily-use" locale={locale}>
-  <ul class="flex flex-col gap-12">
-    {features.map((feature) => (
-      <li class="grid items-start gap-6 md:grid-cols-2">
-        <div>
-          <h3 class="mb-3 text-xl font-semibold">{feature.title({}, { locale })}</h3>
-          <p>{feature.body({}, { locale })}</p>
-        </div>
-        {'screenshot' in feature && (
-          <Screenshot
-            screen={feature.screenshot.screen}
-            locale={locale}
-            alt={feature.screenshot.alt({}, { locale })}
-            class={'narrow' in feature.screenshot ? 'max-w-xs' : undefined}
-          />
+  <ul class="flex flex-col gap-24">
+    {features.map((feature, index) => (
+      <>
+        <li class="reveal grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <div class:list={[index % 2 === 1 && 'md:order-2']}>
+            <span class={badge} aria-hidden="true">
+              <Icon name={feature.icon} class="size-6" />
+            </span>
+            <h3 class="mb-3 text-2xl font-bold tracking-tight">{feature.title({}, options)}</h3>
+            <p class="text-lg text-muted-foreground">{feature.body({}, options)}</p>
+          </div>
+          {feature.screenshot && (
+            <Screenshot
+              screen={feature.screenshot.screen}
+              locale={locale}
+              alt={feature.screenshot.alt({}, options)}
+              class={feature.screenshot.narrow ? 'mx-auto w-full max-w-xs' : undefined}
+            />
+          )}
+        </li>
+        {index === 0 && (
+          <li class="reveal flex flex-col gap-6 rounded-2xl border bg-surface/50 p-6 sm:flex-row sm:items-center sm:p-8">
+            <div class="flex-1">
+              <span class={badge} aria-hidden="true">
+                <Icon name="bell-ring" class="size-6" />
+              </span>
+              <h3 class="mb-3 text-2xl font-bold tracking-tight">
+                {m.site_daily_follow_ups_title({}, options)}
+              </h3>
+              <p class="text-lg text-muted-foreground">
+                {m.site_daily_follow_ups_body({}, options)}
+              </p>
+            </div>
+            <!-- The Cadence of the text above, drawn: decorative. -->
+            <div aria-hidden="true" class="flex items-center gap-2">
+              {[3, 7, 14].map((days, rank) => (
+                <>
+                  {rank > 0 && <span class="h-0.5 w-6 bg-accent/40" />}
+                  <span class="rounded-full border border-accent-text/40 bg-background px-3 py-1.5 font-semibold text-accent-text shadow-sm">
+                    {m.site_daily_cadence_day({ days }, options)}
+                  </span>
+                </>
+              ))}
+            </div>
+          </li>
         )}
-      </li>
+      </>
     ))}
   </ul>
 </Section>

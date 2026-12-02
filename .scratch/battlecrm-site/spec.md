@@ -16,7 +16,7 @@ La landing présente BattleCRM : le problème qu'il résout, ses concepts, son q
 ## 1. Lecteurs et appel à l'action
 
 - **Lecteurs** : d'abord les freelances qui pourraient devenir Utilisateurs plus tard (le produit, le problème, les concepts) ; ensuite, discrètement, ceux qui découvrent le travail de Romain (clients, ESN, recruteurs, devs), menés vers le dépôt GitHub public.
-- **En-tête** : « Se connecter » vers `https://app.battlecrm.romainsire.com`, avec la mention « inscriptions fermées pour l'instant ». La page ne lit pas `SIGNUPS_OPEN` : la mention s'enlève à la main le jour où les inscriptions ouvrent.
+- **En-tête** : « Se connecter » vers `https://app.battlecrm.romainsire.com`. Aucune mention de l'état des inscriptions (retirée le 2026-12-02) : la page ne lit pas `SIGNUPS_OPEN`.
 - **Pied de page** : « Me contacter » (e-mail des mentions légales, §7), « Voir le code sur GitHub » (`https://github.com/RomainSire/BattleCRM`), mentions légales, choix de la langue.
 - **Pas de liste d'attente** : elle ouvrirait le chantier RGPD (spec stack §16) trop tôt.
 
@@ -24,7 +24,7 @@ La landing présente BattleCRM : le problème qu'il résout, ses concepts, son q
 
 - **Une seule longue page**, avec des ancres listées dans l'en-tête, plus la page des mentions légales.
 - **Le fil, dans cet ordre** :
-  1. **Accroche** : trouver la façon de se présenter qui marche, même avec peu de contacts. Une capture, « Se connecter » et la mention des inscriptions fermées.
+  1. **Accroche** : trouver la façon de se présenter qui marche, même avec peu de contacts. Une capture et « Se connecter ».
   2. **Le problème** : un freelance contacte quelques dizaines de personnes par mois, trop peu pour un A/B test classique.
   3. **Comment ça marche**, en 4 temps : Funnel d'Étapes → Positionnements → Battle (Champion contre Challenger) → Règle de victoire et Historique des Champions. L'îlot Battle (§4) se place ici, avec le bloc dépliable « Pour les curieux » (§3).
   4. **Au quotidien** : Aujourd'hui, Relances (rien d'automatique), Cercle d'alliés, Indicateurs et Objectifs, extension Firefox.
@@ -44,6 +44,7 @@ La landing présente BattleCRM : le problème qu'il résout, ses concepts, son q
 - **État de départ** : un scénario déjà en cours (par ex. Champion 4 succès sur 11, Challenger 7 sur 12).
 - **Gestes** : ajouter un Essai (succès ou sans suite) de chaque côté, et « Recommencer », qui ramène au scénario de départ.
 - **Affichage** : la probabilité que chacun soit meilleur (une jauge), les minima atteints ou non, et l'état : « pas encore concluante », « concluante : tu peux clôturer » ou « Horizon atteint ».
+- **Apparence** : celle du panneau de Battle de l'app, comme sur les captures : les pastilles Champion et Challenger (libellés de Positionnements), la jauge à zones de seuil, la phrase, le bandeau et le Suivi, avec les messages de l'app.
 - **Sans JS**, l'îlot montre l'état de départ, figé, avec son texte : rien ne manque à la lecture.
 - Accessible au clavier, avec une annonce `aria-live` quand l'état change.
 

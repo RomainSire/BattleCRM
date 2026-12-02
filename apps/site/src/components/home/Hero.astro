@@ -4,6 +4,7 @@ import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
 import { APP_URL } from '../../links.ts';
+import Icon from '../Icon.astro';
 import Screenshot from './Screenshot.astro';
 
 interface Props {
@@ -11,27 +12,43 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const options = { locale };
 ---
 
-<section class="flex flex-col items-center gap-6 pt-6 pb-12 text-center">
-  <img src="/logo.svg" alt="" width="96" height="96" />
-  <h1 class="text-4xl font-bold">BattleCRM</h1>
-  <p class="max-w-2xl text-2xl font-semibold">{m.site_tagline({}, { locale })}</p>
-  <p class="max-w-2xl text-lg text-muted-foreground">{m.site_hero_lead({}, { locale })}</p>
-  <div class="flex flex-col items-center gap-1">
-    <a
-      href={APP_URL}
-      class="focus-ring rounded-control bg-accent px-5 py-2.5 text-lg font-medium text-accent-foreground"
-    >
-      {m.site_sign_in({}, { locale })}
-    </a>
-    <span class="text-sm text-muted-foreground">{m.site_signups_closed({}, { locale })}</span>
+<section class="relative overflow-hidden">
+  <div aria-hidden="true" class="hero-backdrop pointer-events-none absolute inset-0 -z-10"></div>
+  <div class="site-container flex flex-col items-center gap-8 pt-16 pb-20 text-center sm:pt-24">
+    <p class="inline-flex items-center gap-2 rounded-full border border-accent-text/40 bg-accent/10 px-4 py-1.5 text-sm font-semibold text-accent-text">
+      <Icon name="swords" class="size-4" />
+      {m.site_hero_eyebrow({}, options)}
+    </p>
+    <!-- One line: a line break between the words and the highlight would show as a space. -->
+    <!-- prettier-ignore -->
+    <h1 class="max-w-4xl text-5xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-7xl">{m.site_hero_title_before({}, options)}<span class="text-gradient">{m.site_hero_title_highlight({}, options)}</span>{m.site_hero_title_after({}, options)}</h1>
+    <p class="max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+      {m.site_hero_lead({}, options)}
+    </p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a
+        href={APP_URL}
+        class="group focus-ring inline-flex items-center gap-2 rounded-control bg-accent px-6 py-3 text-lg font-semibold text-accent-foreground shadow-lg shadow-accent/30 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-accent/40"
+      >
+        {m.site_sign_in({}, options)}
+        <Icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-1" />
+      </a>
+      <a
+        href="#how-it-works"
+        class="focus-ring inline-flex items-center gap-2 rounded-control border bg-background/70 px-6 py-3 text-lg font-semibold backdrop-blur transition hover:-translate-y-0.5 hover:border-accent-text/60"
+      >
+        {m.site_hero_see_how({}, options)}
+      </a>
+    </div>
+    <Screenshot
+      screen="battle"
+      locale={locale}
+      alt={m.site_screenshot_battle({}, options)}
+      eager
+      class="mt-10 w-full max-w-5xl"
+    />
   </div>
-  <Screenshot
-    screen="battle"
-    locale={locale}
-    alt={m.site_screenshot_battle({}, { locale })}
-    eager
-    class="mt-4 w-full"
-  />
 </section>

@@ -1,5 +1,5 @@
 ---
-/** Logo, the page's anchors (`nav` slot), the other language, and signing in to the app (spec landing §1). */
+/** Logo, the page's anchors (`nav` slot), the other language, and signing in to the app (spec landing §1); it stays in view. */
 import { m } from '@battlecrm/i18n';
 
 import { routes, type Locale, type PageId } from '../i18n.ts';
@@ -14,8 +14,8 @@ interface Props {
 const { locale, page } = Astro.props;
 ---
 
-<header class="border-b">
-  <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+<header class="sticky top-0 z-50 border-b bg-background/80 backdrop-blur-md">
+  <div class="site-container flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
     <a
       href={routes.home[locale]}
       class="focus-ring flex items-center gap-2 rounded-control font-semibold"
@@ -30,15 +30,12 @@ const { locale, page } = Astro.props;
         page={page}
         class="focus-ring rounded-control text-muted-foreground"
       />
-      <span class="flex flex-col items-end">
-        <a
-          href={APP_URL}
-          class="focus-ring rounded-control bg-accent px-3 py-1.5 font-medium text-accent-foreground"
-        >
-          {m.site_sign_in({}, { locale })}
-        </a>
-        <span class="text-sm text-muted-foreground">{m.site_signups_closed({}, { locale })}</span>
-      </span>
+      <a
+        href={APP_URL}
+        class="focus-ring rounded-control bg-accent px-3 py-1.5 font-medium text-accent-foreground shadow-sm shadow-accent/30 transition hover:brightness-110"
+      >
+        {m.site_sign_in({}, { locale })}
+      </a>
     </div>
   </div>
 </header>

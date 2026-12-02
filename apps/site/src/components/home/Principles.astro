@@ -3,7 +3,8 @@
 import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
-import { GITHUB_URL } from '../../links.ts';
+import Icon from '../Icon.astro';
+import type { IconName } from '../icons.ts';
 import Section from './Section.astro';
 
 interface Props {
@@ -11,31 +12,33 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const principles = [
-  [m.site_principles_decide_title, m.site_principles_decide_body],
-  [m.site_principles_isolated_title, m.site_principles_isolated_body],
-  [m.site_principles_offline_title, m.site_principles_offline_body],
-  [m.site_principles_languages_title, m.site_principles_languages_body],
-  [m.site_principles_accessible_title, m.site_principles_accessible_body],
-  [m.site_principles_open_title, m.site_principles_open_body],
-] as const;
+const principles: [
+  IconName,
+  typeof m.site_principles_decide_title,
+  typeof m.site_principles_decide_body,
+][] = [
+  ['hand', m.site_principles_decide_title, m.site_principles_decide_body],
+  ['lock', m.site_principles_isolated_title, m.site_principles_isolated_body],
+  ['wifi-off', m.site_principles_offline_title, m.site_principles_offline_body],
+  ['languages', m.site_principles_languages_title, m.site_principles_languages_body],
+  ['accessibility', m.site_principles_accessible_title, m.site_principles_accessible_body],
+  ['code-xml', m.site_principles_open_title, m.site_principles_open_body],
+];
 ---
 
-<Section id="principles" locale={locale}>
+<Section id="principles" locale={locale} band>
   <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    {principles.map(([title, body]) => (
-      <li class="rounded-card border p-5">
-        <h3 class="mb-2 text-lg font-semibold">{title({}, { locale })}</h3>
+    {principles.map(([icon, title, body]) => (
+      <li class="reveal group rounded-2xl border bg-background p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent-text/50 hover:shadow-xl hover:shadow-accent/10">
+        <span
+          aria-hidden="true"
+          class="mb-4 inline-flex size-11 items-center justify-center rounded-xl bg-accent/10 text-accent-text ring-1 ring-accent-text/30 transition group-hover:bg-accent group-hover:text-accent-foreground"
+        >
+          <Icon name={icon} class="size-5" />
+        </span>
+        <h3 class="mb-2 text-lg font-bold">{title({}, { locale })}</h3>
         <p class="text-muted-foreground">{body({}, { locale })}</p>
       </li>
     ))}
   </ul>
-  <p class="mt-6">
-    <a
-      href={GITHUB_URL}
-      class="focus-ring rounded-control text-accent-text underline underline-offset-4"
-    >
-      {m.site_source_code({}, { locale })}
-    </a>
-  </p>
 </Section>

@@ -30,15 +30,25 @@ const [width, height] = sizes[screen];
 const src = (theme: 'light' | 'dark') => `/screenshots/${screen}.${locale}.${theme}.webp`;
 ---
 
-<picture class:list={['block', className]}>
-  <source srcset={src('dark')} media="(prefers-color-scheme: dark)" />
-  <img
-    src={src('light')}
-    alt={alt}
-    width={width}
-    height={height}
-    loading={eager ? 'eager' : 'lazy'}
-    decoding="async"
-    class="h-auto w-full rounded-card border shadow-sm"
-  />
-</picture>
+<!-- Framed as a window of the app, its halo of the accent behind it. -->
+<div class:list={['glow', className]}>
+  <div class="overflow-hidden rounded-xl border bg-background shadow-2xl shadow-black/10">
+    <div aria-hidden="true" class="flex gap-1.5 border-b bg-surface px-3 py-2">
+      <span class="size-2.5 rounded-full bg-neutral-dot/60"></span>
+      <span class="size-2.5 rounded-full bg-neutral-dot/60"></span>
+      <span class="size-2.5 rounded-full bg-neutral-dot/60"></span>
+    </div>
+    <picture class="block">
+      <source srcset={src('dark')} media="(prefers-color-scheme: dark)" />
+      <img
+        src={src('light')}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        class="h-auto w-full"
+      />
+    </picture>
+  </div>
+</div>

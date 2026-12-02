@@ -1,0 +1,41 @@
+---
+/** The last word of the home page: sign in, or read the code (spec landing §1). */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import { APP_URL, GITHUB_URL } from '../../links.ts';
+import Icon from '../Icon.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const options = { locale };
+---
+
+<section class="site-container py-20 sm:py-28">
+  <div class="reveal relative overflow-hidden rounded-3xl bg-accent [--accent-text:var(--accent-foreground)] px-6 py-16 text-center text-accent-foreground shadow-2xl shadow-accent/30 sm:px-12">
+    <Icon name="swords" class="pointer-events-none absolute -top-10 -right-10 size-64 opacity-10" />
+    <h2 class="mx-auto max-w-3xl text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+      {m.site_cta_title({}, options)}
+    </h2>
+    <p class="mx-auto mt-4 max-w-2xl text-lg opacity-90">{m.site_cta_body({}, options)}</p>
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-3">
+      <a
+        href={APP_URL}
+        class="group focus-ring inline-flex items-center gap-2 rounded-control bg-background px-6 py-3 text-lg font-semibold text-foreground shadow-lg transition hover:-translate-y-0.5"
+      >
+        {m.site_sign_in({}, options)}
+        <Icon name="arrow-right" class="size-5 transition-transform group-hover:translate-x-1" />
+      </a>
+      <a
+        href={GITHUB_URL}
+        class="focus-ring inline-flex items-center gap-2 rounded-control border border-current/40 px-6 py-3 text-lg font-semibold transition hover:-translate-y-0.5 hover:bg-white/10"
+      >
+        <Icon name="code-xml" class="size-5" />
+        {m.site_source_code({}, options)}
+      </a>
+    </div>
+  </div>
+</section>

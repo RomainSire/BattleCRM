@@ -9,6 +9,7 @@ import { m } from '@battlecrm/i18n';
 import { Content as En } from '../../content/curious/en.md';
 import { Content as Fr } from '../../content/curious/fr.md';
 import type { Locale } from '../../i18n.ts';
+import Icon from '../Icon.astro';
 import BattleIsland from './BattleIsland.astro';
 import Screenshot from './Screenshot.astro';
 import Section from './Section.astro';
@@ -18,74 +19,99 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const options = { locale };
 const Curious = locale === 'fr' ? Fr : En;
-const step = 'grid items-start gap-6 md:grid-cols-2';
+// Each step hangs from the line on the left, its number on it.
+const step = 'reveal relative grid items-start gap-8 pl-14 md:grid-cols-2 md:gap-12';
 const number =
-  'mr-2 inline-flex size-8 items-center justify-center rounded-full bg-accent text-base text-accent-foreground';
+  'absolute top-0 left-0 flex size-10 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-foreground shadow-lg shadow-accent/30 ring-4 ring-background';
+const title = 'mb-3 text-2xl font-bold tracking-tight';
+const pill =
+  'inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold';
 ---
 
-<Section id="how-it-works" locale={locale}>
-  <ol class="flex flex-col gap-12">
+<Section id="how-it-works" locale={locale} band>
+  <ol class="relative flex flex-col gap-20">
+    <!-- The line the steps hang from. -->
+    <span
+      aria-hidden="true"
+      class="absolute top-5 bottom-5 left-5 w-0.5 -translate-x-1/2 bg-linear-to-b from-accent via-accent/40 to-transparent"
+    ></span>
     <li class={step}>
+      <span class={number} aria-hidden="true">
+        1
+      </span>
       <div>
-        <h3 class="mb-3 text-xl font-semibold">
-          <span class={number} aria-hidden="true">
-            1
-          </span>
-          {m.site_how_funnel_title({}, { locale })}
-        </h3>
-        <p>{m.site_how_funnel_body({}, { locale })}</p>
+        <h3 class:list={[title, 'pt-1']}>{m.site_how_funnel_title({}, options)}</h3>
+        <p class="text-lg text-muted-foreground">{m.site_how_funnel_body({}, options)}</p>
       </div>
-      <Screenshot screen="funnel" locale={locale} alt={m.site_screenshot_funnel({}, { locale })} />
+      <Screenshot screen="funnel" locale={locale} alt={m.site_screenshot_funnel({}, options)} />
     </li>
     <li class={step}>
+      <span class={number} aria-hidden="true">
+        2
+      </span>
       <div>
-        <h3 class="mb-3 text-xl font-semibold">
-          <span class={number} aria-hidden="true">
-            2
-          </span>
-          {m.site_how_positionings_title({}, { locale })}
-        </h3>
-        <p>{m.site_how_positionings_body({}, { locale })}</p>
+        <h3 class:list={[title, 'pt-1']}>{m.site_how_positionings_title({}, options)}</h3>
+        <p class="text-lg text-muted-foreground">{m.site_how_positionings_body({}, options)}</p>
+      </div>
+      <!-- Three Positionings of one Stage, as the app shows them: the text above says it all. -->
+      <div aria-hidden="true" class="glow">
+        <div class="flex flex-col gap-4 rounded-2xl border bg-background p-6 shadow-xl shadow-black/5">
+          <p class="flex items-center gap-2 font-semibold">
+            <Icon name="funnel" class="size-4 text-muted-foreground" />
+            {m.standard_stage_outreach({}, options)}
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <span class:list={[pill, 'border-neutral-text/60 bg-surface']}>
+              <Icon name="crown" class="size-4 text-neutral-text" />
+              {m.site_battle_champion_label({}, options)}
+            </span>
+            <span class:list={[pill, 'border-accent-text bg-accent/10 text-accent-text']}>
+              {m.site_battle_challenger_label({}, options)}
+            </span>
+            <span class:list={[pill, 'border-dashed text-muted-foreground']}>
+              <Icon name="message-square-text" class="size-4" />
+              {m.site_how_positionings_example({}, options)}
+            </span>
+          </div>
+        </div>
       </div>
     </li>
-    <li class="flex flex-col gap-6">
+    <li class="reveal relative flex flex-col gap-8 pl-14">
+      <span class={number} aria-hidden="true">
+        3
+      </span>
       <div class="max-w-3xl">
-        <h3 class="mb-3 text-xl font-semibold">
-          <span class={number} aria-hidden="true">
-            3
-          </span>
-          {m.site_how_battle_title({}, { locale })}
-        </h3>
-        <p>{m.site_how_battle_body({}, { locale })}</p>
+        <h3 class:list={[title, 'pt-1']}>{m.site_how_battle_title({}, options)}</h3>
+        <p class="text-lg text-muted-foreground">{m.site_how_battle_body({}, options)}</p>
       </div>
-      <BattleIsland locale={locale} level={4} />
+      <div class="glow">
+        <BattleIsland locale={locale} level={4} />
+      </div>
     </li>
     <li class={step}>
+      <span class={number} aria-hidden="true">
+        4
+      </span>
       <div>
-        <h3 class="mb-3 text-xl font-semibold">
-          <span class={number} aria-hidden="true">
-            4
-          </span>
-          {m.site_how_win_title({}, { locale })}
-        </h3>
-        <p>
-          {m.site_how_win_body(
-            { threshold: Math.round(DEFAULT_BATTLE_THRESHOLD * 100) },
-            { locale },
-          )}
+        <h3 class:list={[title, 'pt-1']}>{m.site_how_win_title({}, options)}</h3>
+        <p class="text-lg text-muted-foreground">
+          {m.site_how_win_body({ threshold: Math.round(DEFAULT_BATTLE_THRESHOLD * 100) }, options)}
         </p>
       </div>
       <Screenshot
         screen="champion-history"
         locale={locale}
-        alt={m.site_screenshot_champion_history({}, { locale })}
+        alt={m.site_screenshot_champion_history({}, options)}
       />
     </li>
   </ol>
-  <details class="mt-12 max-w-3xl rounded-card border px-5 py-3">
-    <summary class="focus-ring cursor-pointer rounded-control font-semibold">
-      {m.site_how_curious({}, { locale })}
+  <details class="group mt-20 max-w-3xl rounded-2xl border bg-background px-6 py-4 shadow-sm open:shadow-lg">
+    <summary class="focus-ring flex cursor-pointer list-none items-center gap-3 rounded-control font-semibold [&::-webkit-details-marker]:hidden">
+      <Icon name="sparkles" class="size-5 text-accent-text" />
+      {m.site_how_curious({}, options)}
+      <Icon name="plus" class="ml-auto size-5 transition-transform group-open:rotate-45" />
     </summary>
     <div class="prose mt-4">
       <Curious />

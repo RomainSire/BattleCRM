@@ -10,12 +10,33 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const options = { locale };
 ---
 
 <Section id="problem" locale={locale}>
-  <div class="flex max-w-3xl flex-col gap-4 text-lg">
-    <p>{m.site_problem_volume({}, { locale })}</p>
-    <p>{m.site_problem_gut({}, { locale })}</p>
-    <p class="font-semibold">{m.site_problem_answer({}, { locale })}</p>
+  <div class="grid items-center gap-12 lg:grid-cols-2">
+    <div class="reveal flex flex-col gap-5 text-lg">
+      <p>{m.site_problem_volume({}, options)}</p>
+      <p class="text-muted-foreground">{m.site_problem_gut({}, options)}</p>
+    </div>
+    <!-- The gap, drawn: what a freelancer sends against what the usual way asks. The text above says it all. -->
+    <div
+      aria-hidden="true"
+      class="reveal flex flex-col gap-6 rounded-2xl border bg-surface/50 p-6 sm:p-8"
+    >
+      <div class="flex flex-col gap-2">
+        <p class="font-semibold">{m.site_problem_you({}, options)}</p>
+        <div class="h-4 w-full rounded-full bg-border">
+          <div class="h-full w-[6%] rounded-full bg-accent"></div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <p class="font-semibold text-muted-foreground">{m.site_problem_classic({}, options)}</p>
+        <div class="h-4 w-full rounded-full bg-neutral-dot/70"></div>
+      </div>
+    </div>
   </div>
+  <p class="reveal mt-12 max-w-4xl border-l-4 border-accent pl-6 text-2xl font-bold tracking-tight text-pretty sm:text-3xl">
+    {m.site_problem_answer({}, options)}
+  </p>
 </Section>

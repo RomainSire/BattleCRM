@@ -7,6 +7,7 @@ import { m } from '@battlecrm/i18n';
 
 import type { Locale } from '../../i18n.ts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import CallToAction from './CallToAction.astro';
 import DailyUse from './DailyUse.astro';
 import Hero from './Hero.astro';
 import HowItWorks from './HowItWorks.astro';
@@ -28,13 +29,17 @@ const anchors = Object.keys(sections) as SectionId[];
   title={m.site_title({}, { locale })}
   description={m.site_meta_home_description({}, { locale })}
 >
-  <nav slot="nav" aria-label={m.site_sections({}, { locale })}>
-    <ul class="flex flex-wrap gap-x-4 gap-y-1">
+  <nav
+    slot="nav"
+    aria-label={m.site_sections({}, { locale })}
+    class="order-last -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 md:order-none md:mx-0 md:w-auto md:px-0"
+  >
+    <ul class="flex gap-x-4 whitespace-nowrap">
       {anchors.map((id) => (
         <li>
           <a
             href={`#${id}`}
-            class="focus-ring rounded-control text-muted-foreground underline-offset-4 hover:underline"
+            class="focus-ring rounded-control text-muted-foreground transition-colors hover:text-foreground"
           >
             {sectionTitle(id, locale)}
           </a>
@@ -47,4 +52,5 @@ const anchors = Object.keys(sections) as SectionId[];
   <HowItWorks locale={locale} />
   <DailyUse locale={locale} />
   <Principles locale={locale} />
+  <CallToAction locale={locale} />
 </BaseLayout>

@@ -12,17 +12,15 @@ const PAGES = [
   {
     path: '/',
     lang: 'fr',
-    heading: 'BattleCRM',
+    heading: 'Trouve la façon de te présenter qui marche, même avec peu de contacts.',
     signIn: 'Se connecter',
-    closed: "Inscriptions fermées pour l'instant",
     other: { name: 'English', path: '/en/' },
   },
   {
     path: '/en/',
     lang: 'en',
-    heading: 'BattleCRM',
+    heading: 'Find the way to introduce yourself that works, even with few contacts.',
     signIn: 'Sign in',
-    closed: 'Sign-ups closed for now',
     other: { name: 'Français', path: '/' },
   },
   {
@@ -30,7 +28,6 @@ const PAGES = [
     lang: 'fr',
     heading: 'Mentions légales',
     signIn: 'Se connecter',
-    closed: "Inscriptions fermées pour l'instant",
     other: { name: 'English', path: '/en/legal-notice' },
   },
   {
@@ -38,7 +35,6 @@ const PAGES = [
     lang: 'en',
     heading: 'Legal notice',
     signIn: 'Sign in',
-    closed: 'Sign-ups closed for now',
     other: { name: 'Français', path: '/mentions-legales' },
   },
 ] as const;
@@ -75,13 +71,12 @@ for (const landing of PAGES) {
 
     await expect(page.locator('html')).toHaveAttribute('lang', landing.lang);
     await expect(page.getByRole('heading', { level: 1, name: landing.heading })).toBeVisible();
-    // The header leads to the app, and says sign-ups are closed (spec landing §1).
+    // The header leads to the app (spec landing §1).
     const header = page.getByRole('banner');
     await expect(header.getByRole('link', { name: landing.signIn })).toHaveAttribute(
       'href',
       'https://app.battlecrm.romainsire.com',
     );
-    await expect(header.getByText(landing.closed)).toBeVisible();
 
     // Both languages of the page are announced, and the switcher leads to the other one.
     await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveCount(1);
@@ -111,8 +106,9 @@ for (const theme of ['light', 'dark'] as const) {
   test(`axe finds nothing on the landing in the ${theme} theme`, async ({ page }) => {
     for (const landing of PAGES) {
       await page.goto(SITE + landing.path);
-      // Firefox under Playwright drops the emulated scheme as it navigates.
-      await page.emulateMedia({ colorScheme: theme });
+      // Firefox under Playwright drops the emulated scheme as it navigates. Reduced motion: what
+      // rises into view as it is scrolled to is there at once, so axe reads it whole.
+      await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expectNoAxeViolations(page, `${landing.path} (${theme})`);
     }
@@ -164,9 +160,10 @@ test.describe('the Battle island', () => {
     const { elsewhere } = await open(page, '/');
     const island = page.getByRole('region', { name: 'Essaie une Battle' });
     const state = island.locator('[aria-live="polite"]');
-    const champion = island.getByRole('group', { name: 'Champion' });
-    const challenger = island.getByRole('group', { name: 'Challenger' });
-    const add = async (side: typeof champion, name: '+ Succès' | '+ Sans suite', times = 1) => {
+    // The two Positionings of the Battle, as in the app: the Champion, then the Challenger.
+    const champion = island.getByRole('group', { name: 'Mail + CV joint' });
+    const challenger = island.getByRole('group', { name: 'Message LinkedIn perso' });
+    const add = async (side: typeof champion, name: 'Succès' | 'Sans suite', times = 1) => {
       const button = side.getByRole('button', { name });
       await button.focus();
       for (let index = 0; index < times; index += 1) await page.keyboard.press('Enter');
@@ -174,25 +171,28 @@ test.describe('the Battle island', () => {
 
     // A Battle already under way, one Trial away from conclusive (spec landing §4).
     await expect(state).toHaveText('Pas encore concluante');
-    await expect(island).toContainText('Le Challenger a 84 % de chances de faire mieux');
-    await expect(island).toContainText('11 sur 10 Essais terminés pour le Champion : atteint');
+    await expect(island).toContainText(
+      'Message LinkedIn perso a 84 % de chances de faire mieux que Mail + CV joint.',
+    );
+    await expect(island).toContainText('Mail + CV joint : 11/10 terminés · 11/25 commencés');
 
-    await add(challenger, '+ Succès');
+    await add(challenger, 'Succès');
     await expect(state).toHaveText('Concluante : tu peux clôturer');
-    await expect(challenger).toContainText('Succès : 8 · Sans suite : 5');
+    await expect(island).toContainText("C'est toi qui décides de clôturer la Battle.");
+    await expect(island).toContainText('Message LinkedIn perso : 13/10 terminés');
 
     await island.getByRole('button', { name: 'Recommencer' }).press('Enter');
     await expect(state).toHaveText('Pas encore concluante');
-    await expect(challenger).toContainText('Succès : 7 · Sans suite : 5');
+    await expect(island).toContainText('Message LinkedIn perso : 12/10 terminés');
 
     // Champion 12 out of 25, Challenger 12 out of 25: the Horizon, with no winner.
-    await add(champion, '+ Succès', 8);
-    await add(champion, '+ Sans suite', 6);
-    await add(challenger, '+ Succès', 5);
-    await add(challenger, '+ Sans suite', 8);
+    await add(champion, 'Succès', 8);
+    await add(champion, 'Sans suite', 6);
+    await add(challenger, 'Succès', 5);
+    await add(challenger, 'Sans suite', 8);
     await expect(state).toHaveText('Horizon atteint');
-    await expect(island).toContainText('égalité, le Champion garde son titre');
-    await expect(champion.getByRole('button', { name: '+ Succès' })).toHaveAttribute(
+    await expect(island).toContainText('égalité. Mail + CV joint garde son titre');
+    await expect(champion.getByRole('button', { name: 'Succès' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -205,8 +205,8 @@ test.describe('the Battle island', () => {
     await page.goto(SITE + '/en/');
     const island = page.getByRole('region', { name: 'Try a Battle' });
     await island
-      .getByRole('group', { name: 'Challenger' })
-      .getByRole('button', { name: '+ Success' })
+      .getByRole('group', { name: 'Personal LinkedIn note' })
+      .getByRole('button', { name: 'Success' })
       .click();
     await expect(island.locator('[aria-live="polite"]')).toHaveText('Conclusive: you can close it');
   });
@@ -218,7 +218,7 @@ test.describe('the Battle island', () => {
       await page.goto(SITE + '/');
       const island = page.getByRole('region', { name: 'Essaie une Battle' });
       await expect(island).toContainText('Pas encore concluante');
-      await expect(island).toContainText('Succès : 4 · Sans suite : 7');
+      await expect(island).toContainText('Mail + CV joint : 11/10 terminés · 11/25 commencés');
       await expect(island).toContainText('Il en faut 85 % pour conclure.');
       await expect(island.getByRole('button')).toHaveCount(0);
     });
@@ -230,12 +230,14 @@ const HOMES = [
   {
     path: '/',
     sections: ['Le problème', 'Comment ça marche', 'Au quotidien', 'Principes'],
+    callToAction: "Mets ta façon de te présenter à l'épreuve.",
     curious: 'Pour les curieux',
     curiousFigures: ['85 %', '10 Essais terminés', '5 succès', '25 Essais'],
   },
   {
     path: '/en/',
     sections: ['The problem', 'How it works', 'Day to day', 'Principles'],
+    callToAction: 'Put the way you introduce yourself to the test.',
     curious: 'For the curious',
     curiousFigures: ['85%', '10 finished Trials', '5 Successes', '25 Trials'],
   },
@@ -249,8 +251,10 @@ for (const home of HOMES) {
     page,
   }) => {
     await page.goto(SITE + home.path);
+    // The sections, then the closing call to action.
     await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
       ...home.sections,
+      home.callToAction,
     ]);
 
     const nav = page.getByRole('banner').getByRole('navigation');
