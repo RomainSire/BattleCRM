@@ -1,0 +1,58 @@
+---
+/** Day to day (spec landing §2.4): Today, Follow-ups, the Circle, Insights and goals, the Firefox extension. */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import Screenshot from './Screenshot.astro';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const features = [
+  {
+    title: m.site_daily_today_title,
+    body: m.site_daily_today_body,
+    screenshot: { screen: 'today', alt: m.site_screenshot_today },
+  },
+  { title: m.site_daily_follow_ups_title, body: m.site_daily_follow_ups_body },
+  {
+    title: m.site_daily_circle_title,
+    body: m.site_daily_circle_body,
+    screenshot: { screen: 'circle', alt: m.site_screenshot_circle },
+  },
+  {
+    title: m.site_daily_insights_title,
+    body: m.site_daily_insights_body,
+    screenshot: { screen: 'indicators', alt: m.site_screenshot_indicators },
+  },
+  {
+    title: m.site_daily_extension_title,
+    body: m.site_daily_extension_body,
+    screenshot: { screen: 'extension', alt: m.site_screenshot_extension, narrow: true },
+  },
+] as const;
+---
+
+<Section id="daily-use" locale={locale}>
+  <ul class="flex flex-col gap-12">
+    {features.map((feature) => (
+      <li class="grid items-start gap-6 md:grid-cols-2">
+        <div>
+          <h3 class="mb-3 text-xl font-semibold">{feature.title({}, { locale })}</h3>
+          <p>{feature.body({}, { locale })}</p>
+        </div>
+        {'screenshot' in feature && (
+          <Screenshot
+            screen={feature.screenshot.screen}
+            locale={locale}
+            alt={feature.screenshot.alt({}, { locale })}
+            class={'narrow' in feature.screenshot ? 'max-w-xs' : undefined}
+          />
+        )}
+      </li>
+    ))}
+  </ul>
+</Section>

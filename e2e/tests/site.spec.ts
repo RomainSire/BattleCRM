@@ -159,6 +159,82 @@ test('hashed assets are immutable, a missing page is a static 404', async ({ pag
   await expect(page.getByRole('link', { name: 'BattleCRM' }).first()).toHaveAttribute('href', '/');
 });
 
+/** The home page in each language: its sections, in the order of spec landing §2, each listed in the header. */
+const HOMES = [
+  {
+    path: '/',
+    sections: ['Le problème', 'Comment ça marche', 'Au quotidien', 'Principes'],
+    curious: 'Pour les curieux',
+    curiousFigures: ['85 %', '10 Essais terminés', '5 succès', '25 Essais'],
+  },
+  {
+    path: '/en/',
+    sections: ['The problem', 'How it works', 'Day to day', 'Principles'],
+    curious: 'For the curious',
+    curiousFigures: ['85%', '10 finished Trials', '5 successes', '25 Trials'],
+  },
+] as const;
+
+const ADR_0001 =
+  'https://github.com/RomainSire/BattleCRM/blob/main/docs/adr/0001-regle-de-victoire-bayesienne-sans-verrou.md';
+
+for (const home of HOMES) {
+  test(`${home.path} tells its sections in order, each reached from the header`, async ({
+    page,
+  }) => {
+    await page.goto(SITE + home.path);
+    await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
+      ...home.sections,
+    ]);
+
+    const nav = page.getByRole('banner').getByRole('navigation');
+    for (const name of home.sections) {
+      await nav.getByRole('link', { name, exact: true }).click();
+      const section = page.getByRole('region', { name, exact: true });
+      await expect(section).toBeInViewport();
+      expect(new URL(page.url()).hash).toBe(`#${await section.getAttribute('id')}`);
+    }
+  });
+
+  test.describe(`${home.path} without JavaScript`, () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('the curious reader unfolds the Win rule, with its figures and the ADR', async ({
+      page,
+    }) => {
+      await page.goto(SITE + home.path);
+      const curious = page.locator('details', { hasText: home.curious });
+      await expect(curious).not.toHaveAttribute('open');
+      await curious.getByText(home.curious).click();
+      for (const figure of home.curiousFigures) await expect(curious).toContainText(figure);
+      await expect(curious.getByRole('link', { name: /ADR 0001/ })).toHaveAttribute(
+        'href',
+        ADR_0001,
+      );
+    });
+  });
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`${home.path} shows the screenshots of the ${theme} theme`, async ({ page }) => {
+      await page.goto(SITE + home.path);
+      // Firefox under Playwright drops the emulated scheme as it navigates.
+      await page.emulateMedia({ colorScheme: theme });
+      const screenshots = page.getByRole('main').locator('picture img');
+      await expect(screenshots).not.toHaveCount(0);
+      for (const image of await screenshots.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((element: HTMLImageElement) => element.currentSrc))
+          .toMatch(
+            new RegExp(
+              `/screenshots/[a-z-]+\\.${home.path === '/' ? 'fr' : 'en'}\\.${theme}\\.webp$`,
+            ),
+          );
+      }
+    });
+  }
+}
+
 declare global {
   interface Window {
     /** Filled by the init script of `open`. */

@@ -1,0 +1,21 @@
+---
+/** The problem (spec landing §2.2): too few contacts for a classic A/B test. */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Section id="problem" locale={locale}>
+  <div class="flex max-w-3xl flex-col gap-4 text-lg">
+    <p>{m.site_problem_volume({}, { locale })}</p>
+    <p>{m.site_problem_gut({}, { locale })}</p>
+    <p class="font-semibold">{m.site_problem_answer({}, { locale })}</p>
+  </div>
+</Section>

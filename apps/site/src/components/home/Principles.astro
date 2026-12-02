@@ -1,0 +1,41 @@
+---
+/** Principles (spec landing §2.5): the User decides, isolated data, offline, two languages, accessible, open. */
+import { m } from '@battlecrm/i18n';
+
+import type { Locale } from '../../i18n.ts';
+import { GITHUB_URL } from '../../links.ts';
+import Section from './Section.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const principles = [
+  [m.site_principles_decide_title, m.site_principles_decide_body],
+  [m.site_principles_isolated_title, m.site_principles_isolated_body],
+  [m.site_principles_offline_title, m.site_principles_offline_body],
+  [m.site_principles_languages_title, m.site_principles_languages_body],
+  [m.site_principles_accessible_title, m.site_principles_accessible_body],
+  [m.site_principles_open_title, m.site_principles_open_body],
+] as const;
+---
+
+<Section id="principles" locale={locale}>
+  <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {principles.map(([title, body]) => (
+      <li class="rounded-card border p-5">
+        <h3 class="mb-2 text-lg font-semibold">{title({}, { locale })}</h3>
+        <p class="text-muted-foreground">{body({}, { locale })}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="mt-6">
+    <a
+      href={GITHUB_URL}
+      class="focus-ring rounded-control text-accent-text underline underline-offset-4"
+    >
+      {m.site_source_code({}, { locale })}
+    </a>
+  </p>
+</Section>
