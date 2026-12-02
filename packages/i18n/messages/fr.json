@@ -1435,5 +1435,8 @@
   "site_screenshot_champion_history": "L'Historique des Champions d'une Étape",
   "site_screenshot_circle": "Le Cercle d'alliés",
   "site_screenshot_indicators": "Les Indicateurs",
-  "site_screenshot_extension": "Le popup de l'extension Firefox"
+  "site_screenshot_extension": "Le popup de l'extension Firefox",
+  "site_meta_home_description": "BattleCRM compare tes Positionnements, Champion contre Challenger, et te dit quand l'un fait mieux que l'autre, même avec quelques dizaines de contacts par mois.",
+  "site_meta_legal_description": "Mentions légales de BattleCRM : éditeur, hébergeur, données personnelles.",
+  "site_meta_image_alt": "BattleCRM : trouve la façon de te présenter qui marche, même avec peu de contacts."
 }

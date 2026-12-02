@@ -1435,5 +1435,8 @@
   "site_screenshot_champion_history": "The Champion history of a Stage",
   "site_screenshot_circle": "The Circle of allies",
   "site_screenshot_indicators": "The Insights",
-  "site_screenshot_extension": "The popup of the Firefox extension"
+  "site_screenshot_extension": "The popup of the Firefox extension",
+  "site_meta_home_description": "BattleCRM pits your Positionings against each other, Champion against Challenger, and tells you when one does better, even with a few dozen contacts a month.",
+  "site_meta_legal_description": "Legal notice of BattleCRM: publisher, host, personal data.",
+  "site_meta_image_alt": "BattleCRM: find the way to introduce yourself that works, even with few contacts."
 }

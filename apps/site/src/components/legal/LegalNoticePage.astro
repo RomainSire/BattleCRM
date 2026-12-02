@@ -16,7 +16,12 @@ const title = m.site_legal_notice({}, { locale });
 const Content = locale === 'fr' ? Fr : En;
 ---
 
-<BaseLayout locale={locale} page="legalNotice" title={`${title} · BattleCRM`}>
+<BaseLayout
+  locale={locale}
+  page="legalNotice"
+  title={`${title} · BattleCRM`}
+  description={m.site_meta_legal_description({}, { locale })}
+>
   <article class="prose mx-auto max-w-3xl">
     <h1 class="mb-6 text-3xl font-bold">{title}</h1>
     <Content />
