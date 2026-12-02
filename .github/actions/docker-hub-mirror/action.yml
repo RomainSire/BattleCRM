@@ -18,6 +18,11 @@ runs:
         for image in $images; do
           # Official images live under library/ on the registry.
           case $image in */*) path=$image ;; *) path=library/$image ;; esac
-          docker pull --quiet "mirror.gcr.io/$path"
+          # The mirror sometimes answers `toomanyrequests` for a minute: wait and try again.
+          for attempt in 1 2 3 4 5; do
+            docker pull --quiet "mirror.gcr.io/$path" && break
+            test "$attempt" -lt 5
+            sleep $((attempt * 15))
+          done
           docker tag "mirror.gcr.io/$path" "$image"
         done
