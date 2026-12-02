@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://battlecrm.romainsire.com/sitemap-index.xml

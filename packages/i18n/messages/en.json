@@ -1388,5 +1388,8 @@
   "site_language": "Language",
   "site_not_found_title": "Page not found",
   "site_not_found_body": "This page does not exist, or no longer does.",
-  "site_back_home": "Back to the home page"
+  "site_back_home": "Back to the home page",
+  "site_meta_home_description": "BattleCRM pits your Positionings against each other, Champion against Challenger, and tells you when one does better, even with a few dozen contacts a month.",
+  "site_meta_legal_description": "Legal notice of BattleCRM: publisher, host, personal data.",
+  "site_meta_image_alt": "BattleCRM: find the way to introduce yourself that works, even with few contacts."
 }
