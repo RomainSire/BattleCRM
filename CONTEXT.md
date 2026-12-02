@@ -153,8 +153,8 @@ _Avoid_: Variante, template, pitch
 
 **Battle**:
 La confrontation de deux Positionnements d'une même Étape, le Champion et un Challenger, qui se termine par un Verdict. L'Utilisateur l'ouvre explicitement et confirme sa clôture ; une Étape a au plus une Battle ouverte, mais plusieurs Étapes peuvent en avoir une en même temps. Les Essais d'une Battle ne sont jamais cumulés avec ceux d'une autre. Elle compare les Positionnements parmi les Contacts qui atteignent son Étape, quels que soient les Positionnements qu'ils ont reçus aux Étapes précédentes.
-_EN_: Battle (avoid: A/B test, experiment, campaign)
-_Avoid_: A/B test, expérience, campagne
+_EN_: Battle (avoid: A/B test as a name, experiment, campaign; "A/B test" stays allowed as a verb that introduces the idea)
+_Avoid_: A/B test comme nom, expérience, campagne (« A/B tester » reste permis comme verbe, pour présenter l'idée avant de nommer la Battle)
 
 **Tirage**:
 Le Positionnement qu'une Battle ouverte attribue au hasard à un Contact de son Étape, en équilibrant les deux Positionnements parmi les Contacts de la même Cible ; un Positionnement qui a atteint l'Horizon n'est plus tiré. Révélé quand l'Utilisateur s'apprête à utiliser un Positionnement, il reste réservé au Contact, sans jamais être refait, tant que la Battle est ouverte et que le Contact reste En prospection à cette Étape. Utiliser l'autre Positionnement est une **dérogation**, permise et tracée sur l'Essai avec un motif optionnel.

@@ -73,8 +73,7 @@ extension Firefox (plus tard) ─► /api/* en jeton bearer
 [Forme de l'app et langages](issues/06-forme-app-langages.md).
 
 - **Astro statique**, FR/EN par Paraglide (`packages/i18n`), mêmes jetons (`packages/theme`). Servie par le conteneur `web` sur `battlecrm.romainsire.com` ; elle reste en ligne quand l'API redémarre.
-- **Vitrine seule**, sans compte de démo ; elle ne lit pas `SIGNUPS_OPEN`. Son contenu est hors de cette spec, pour une session de grilling dédiée.
-- **À trancher avec son contenu, avant sa première mise en ligne** : les **mentions légales** (identité de l'éditeur et de l'hébergeur, exigées par la LCEN pour toute page publique, inscriptions ouvertes ou non : elles ne peuvent pas attendre le chantier RGPD du §16) et la présence ou non de statistiques de visite (sans elles, aucun bandeau de cookies).
+- **Vitrine seule**, sans compte de démo ; elle ne lit pas `SIGNUPS_OPEN`. Son contenu, ses mentions légales et l'absence de statistiques de visite sont tranchés dans la [spec landing](../battlecrm-site/spec.md).
 
 ## 5. API et architecture
 
@@ -366,7 +365,7 @@ Les numéros de section renvoient à cette spec. « Implémentation » signale u
 
 - Montée en charge au-delà de quelques collègues ; écran d'administration.
 - Conception de l'extension Firefox et de l'import de Contacts (seul le contrat d'API, §9, est fixé).
-- Contenu de la landing page ; compte de démo.
+- Compte de démo (le contenu de la landing est dans la [spec landing](../battlecrm-site/spec.md)).
 - **Avant d'ouvrir `SIGNUPS_OPEN`**, un chantier à part : mentions légales de l'app (celles de la landing viennent avant, §4), politique de confidentialité, registre des traitements, suppression de compte, export des données, copie des sauvegardes hors du VPS et son chiffrement (les jetons de session sont en clair dans les dumps).
 
 ## 17. ADR de la stack
