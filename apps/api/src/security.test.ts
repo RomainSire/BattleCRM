@@ -571,35 +571,39 @@ const MODES = {
   },
 };
 
-test.each(['cookie', 'bearer'] as const)(
-  'the id of another User answers 404 and changes nothing, on every route that takes one (%s)',
-  async (mode) => {
-    // The Assignments of the Trials to settle and to change, one chance each.
-    const harness = testApp({}, { chances: [0, 0] });
-    const routes = [
-      ...new Set(
-        harness.app.routes
-          .filter((route) => route.method !== 'ALL' && route.path.includes(':'))
-          .map((route) => `${route.method} ${route.path}`),
-      ),
-    ].toSorted();
-    expect(routes).toEqual(Object.keys(CROSS_ACCESS).toSorted());
+test('every route that takes an id is in the cross-access table', () => {
+  const { app } = testApp();
+  const routes = [
+    ...new Set(
+      app.routes
+        .filter((route) => route.method !== 'ALL' && route.path.includes(':'))
+        .map((route) => `${route.method} ${route.path}`),
+    ),
+  ].toSorted();
+  expect(routes).toEqual(Object.keys(CROSS_ACCESS).toSorted());
+});
 
-    for (const route of routes) {
-      const alice = await makeUser(harness);
-      const bob = await makeUser(harness);
-      const { id, state, body = {} } = await CROSS_ACCESS[route]!(harness, alice);
-      const before = await state();
-      const [method, path = ''] = route.split(' ');
-      const named = path.replace(/:\w+/, id);
-      const asBob = await MODES[mode](harness, bob);
+// One test per route and mode, not one loop over them all: the loop outgrew any timeout once the
+// whole suite ran in parallel (13 s alone on CI in October 2026, over 60 s under load).
+test.each(
+  (['cookie', 'bearer'] as const).flatMap((mode) =>
+    Object.keys(CROSS_ACCESS)
+      .toSorted()
+      .map((route) => [route, mode] as const),
+  ),
+)('the id of another User answers 404 and changes nothing on %s (%s)', async (route, mode) => {
+  // The Assignments of the Trials to settle and to change, one chance each.
+  const harness = testApp({}, { chances: [0, 0] });
+  const alice = await makeUser(harness);
+  const bob = await makeUser(harness);
+  const { id, state, body = {} } = await CROSS_ACCESS[route]!(harness, alice);
+  const before = await state();
+  const [method, path = ''] = route.split(' ');
+  const named = path.replace(/:\w+/, id);
+  const asBob = await MODES[mode](harness, bob);
 
-      const response = await asBob(named, method ?? 'GET', body);
+  const response = await asBob(named, method ?? 'GET', body);
 
-      expect(response.status, `on ${route}`).toBe(404);
-      expect(await state(), `on ${route}`).toEqual(before);
-    }
-    // Two Users and a gesture or two per route: it grows with the routes (13 s on CI in October 2026).
-  },
-  60_000,
-);
+  expect(response.status).toBe(404);
+  expect(await state()).toEqual(before);
+});
