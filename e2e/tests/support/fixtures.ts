@@ -10,7 +10,7 @@ const DATABASE_URL =
   process.env['E2E_DATABASE_URL'] ?? 'postgres://postgres:postgres@localhost:5433/battlecrm';
 
 /** The time zone of every User the tests create: “today” is read in it. */
-const TIME_ZONE = 'Europe/Paris';
+export const TIME_ZONE = 'Europe/Paris';
 
 export type Account = { email: string; password: string };
 
@@ -18,13 +18,17 @@ export type Account = { email: string; password: string };
  * A new User, signed in on `request` (and on its page): the real sign-up, whose e-mailed link is
  * replaced in the database by one the test knows. The e-mail itself is covered by the API's tests.
  */
-export async function signUp(request: APIRequestContext): Promise<Account> {
+export async function signUp(
+  request: APIRequestContext,
+  locale: 'fr' | 'en' = 'fr',
+  email = `e2e-${randomUUID()}@example.com`,
+): Promise<Account> {
   const account = {
-    email: `e2e-${randomUUID()}@example.com`,
+    email,
     password: randomBytes(18).toString('base64url'),
   };
   const started = await request.post('/api/signup', {
-    data: { ...account, locale: 'fr', timeZone: TIME_ZONE },
+    data: { ...account, locale, timeZone: TIME_ZONE },
   });
   expect(started.status(), await started.text()).toBe(202);
 
@@ -47,7 +51,7 @@ export async function forgetRateLimits(): Promise<void> {
   await database('delete from rate_limit');
 }
 
-async function database(query: string, values: unknown[] = []): Promise<void> {
+export async function database(query: string, values: unknown[] = []): Promise<void> {
   const client = new Client({ connectionString: DATABASE_URL });
   await client.connect();
   try {
